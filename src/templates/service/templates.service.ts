@@ -1,5 +1,4 @@
 import { coreStorageService } from '@core/service/core-storage.service';
-import { INITIAL_MANAGED_SITES } from '@dashboard/service/dashboard-data.service';
 import {
   BUILTIN_CODE_FONTS,
   BUILTIN_PROSE_FONTS,
@@ -26,23 +25,32 @@ import type {
   SpacingDensity,
 } from '@templates/model/templates.model';
 
-export const TEMPLATES_STORAGE_KEY = 'inkstack_templates_mvvm_v1';
-export const ASSIGNMENTS_STORAGE_KEY = 'inkstack_template_assignments_v1';
+export const TEMPLATES_STORAGE_KEY = 'jv_cms_studio_templates_v1';
+export const ASSIGNMENTS_STORAGE_KEY = 'jv_cms_studio_template_assignments_v1';
 
-const BLOG_TAGLINES: Record<string, string> = {
-  devpulse: 'Ingeniería backend, APIs y arquitectura escalable',
-  cloudnotes: 'Infraestructura cloud, Kubernetes y observabilidad',
-  frontendlab: 'Interfaces modernas, CSS avanzado y diseño de sistemas',
-  dbcraft: 'Motores SQL, indexación y optimización de consultas',
-};
-
-export const BLOG_PROFILES: BlogProfile[] = INITIAL_MANAGED_SITES.map((site) => ({
-  id: site.id,
-  name: site.name,
-  domain: site.domain,
-  color: site.color,
-  tagline: BLOG_TAGLINES[site.id] || 'Publicación técnica especializada',
-}));
+export const BLOG_PROFILES: BlogProfile[] = [
+  {
+    id: 'dev-proyectos',
+    name: 'Dev & Proyectos',
+    domain: '127.0.0.1:5500',
+    color: '#11212D',
+    tagline: 'Guías técnicas, arquitectura y proyectos reales',
+  },
+  {
+    id: 'bitacora-upchiapas',
+    name: 'Bitácora UPChiapas',
+    domain: '127.0.0.1:5173',
+    color: '#253745',
+    tagline: 'Build in Public desde la universidad',
+  },
+  {
+    id: 'codigo-gym',
+    name: 'Código & Gym',
+    domain: '127.0.0.1:5173',
+    color: '#4A5C6A',
+    tagline: 'Rutina, disciplina y hábitos para developers',
+  },
+];
 
 export const SCENARIO_DEFINITIONS: ScenarioDefinition[] = [
   {
@@ -188,19 +196,19 @@ export const BLOG_AESTHETIC_PRESETS: Record<
     description: 'Lienzo limpio, contraste sereno y jerarquía tipográfica clásica.',
     layer: {
       preset: 'editorial-minimal',
-      accentColor: '#2563eb',
-      surfaceBg: '#ffffff',
-      surfaceSubtle: '#f4f6fa',
-      textPrimary: '#111827',
-      textSecondary: '#4b5563',
-      borderColor: '#dfe3ea',
+      accentColor: '#11212D',
+      surfaceBg: '#FFFFFF',
+      surfaceSubtle: '#F2F4F3',
+      textPrimary: '#06141B',
+      textSecondary: '#4A5C6A',
+      borderColor: '#CCD0CE',
       headingFont: BUILTIN_PROSE_FONTS[1].value,
       bodyFont: BUILTIN_PROSE_FONTS[0].value,
       codeFont: BUILTIN_CODE_FONTS[0].value,
       baseFontSize: 16,
       lineHeight: 1.75,
       contentMaxWidth: 760,
-      borderRadius: 12,
+      borderRadius: 8,
       density: 'comfortable',
       headerStyle: 'editorial-centered',
     },
@@ -210,12 +218,12 @@ export const BLOG_AESTHETIC_PRESETS: Record<
     description: 'Estética precisa para ingeniería, código protagónico y bordes definidos.',
     layer: {
       preset: 'tech-terminal',
-      accentColor: '#7c3aed',
-      surfaceBg: '#fbfcfe',
-      surfaceSubtle: '#eef2f9',
-      textPrimary: '#0f172a',
-      textSecondary: '#334155',
-      borderColor: '#cbd5e1',
+      accentColor: '#253745',
+      surfaceBg: '#FFFFFF',
+      surfaceSubtle: '#F2F4F3',
+      textPrimary: '#06141B',
+      textSecondary: '#253745',
+      borderColor: '#CCD0CE',
       headingFont: BUILTIN_PROSE_FONTS[2].value,
       bodyFont: BUILTIN_PROSE_FONTS[3].value,
       codeFont: BUILTIN_CODE_FONTS[1].value,
@@ -232,19 +240,19 @@ export const BLOG_AESTHETIC_PRESETS: Record<
     description: 'Contraste cálido con títulos serif editoriales y espacios generosos.',
     layer: {
       preset: 'modern-magazine',
-      accentColor: '#059669',
-      surfaceBg: '#fffdf9',
-      surfaceSubtle: '#f3f5f1',
-      textPrimary: '#1c1917',
-      textSecondary: '#57534e',
-      borderColor: '#e7e5e4',
+      accentColor: '#4A5C6A',
+      surfaceBg: '#FFFFFF',
+      surfaceSubtle: '#F2F4F3',
+      textPrimary: '#06141B',
+      textSecondary: '#4A5C6A',
+      borderColor: '#CCD0CE',
       headingFont: BUILTIN_PROSE_FONTS[4].value,
       bodyFont: BUILTIN_PROSE_FONTS[0].value,
       codeFont: BUILTIN_CODE_FONTS[0].value,
       baseFontSize: 17,
       lineHeight: 1.82,
       contentMaxWidth: 740,
-      borderRadius: 16,
+      borderRadius: 8,
       density: 'spacious',
       headerStyle: 'split-cover',
     },
@@ -254,24 +262,105 @@ export const BLOG_AESTHETIC_PRESETS: Record<
     description: 'Estructura escaneable orientada a referencia rápida y guías técnicas.',
     layer: {
       preset: 'clean-docs',
-      accentColor: '#ea580c',
-      surfaceBg: '#ffffff',
-      surfaceSubtle: '#f8fafc',
-      textPrimary: '#0f172a',
-      textSecondary: '#475569',
-      borderColor: '#e2e8f0',
+      accentColor: '#06141B',
+      surfaceBg: '#FFFFFF',
+      surfaceSubtle: '#F2F4F3',
+      textPrimary: '#06141B',
+      textSecondary: '#4A5C6A',
+      borderColor: '#CCD0CE',
       headingFont: BUILTIN_PROSE_FONTS[0].value,
       bodyFont: BUILTIN_PROSE_FONTS[0].value,
       codeFont: BUILTIN_CODE_FONTS[3].value,
       baseFontSize: 15,
       lineHeight: 1.65,
       contentMaxWidth: 860,
-      borderRadius: 10,
+      borderRadius: 8,
       density: 'compact',
       headerStyle: 'minimal',
     },
   },
 };
+
+/** Migración ligera: conserva la estructura de plantillas guardadas y las traslada a papel y tinta. */
+const LEGACY_COLOR_MAP: Record<string, string> = {
+  '#2563eb': '#11212D',
+  '#7c3aed': '#253745',
+  '#059669': '#4A5C6A',
+  '#ea580c': '#06141B',
+  '#3b82f6': '#253745',
+  '#db2777': '#4A5C6A',
+  '#ffffff': '#FFFFFF',
+  '#f4f6fa': '#F2F4F3',
+  '#111827': '#06141B',
+  '#4b5563': '#4A5C6A',
+  '#dfe3ea': '#CCD0CE',
+  '#fbfcfe': '#FFFFFF',
+  '#eef2f9': '#F2F4F3',
+  '#0f172a': '#06141B',
+  '#334155': '#253745',
+  '#cbd5e1': '#CCD0CE',
+  '#fffdf9': '#FFFFFF',
+  '#f3f5f1': '#F2F4F3',
+  '#1c1917': '#06141B',
+  '#57534e': '#4A5C6A',
+  '#e7e5e4': '#CCD0CE',
+  '#f8fafc': '#F2F4F3',
+  '#475569': '#4A5C6A',
+  '#e2e8f0': '#CCD0CE',
+  '#faf5ff': '#F2F4F3',
+};
+
+function remapPaletteColor(value?: string): string | undefined {
+  if (!value) return value;
+  return LEGACY_COLOR_MAP[value.toLowerCase()] ?? value;
+}
+
+function remapRadius(value?: number): number | undefined {
+  if (typeof value !== 'number') return value;
+  return Math.min(8, Math.max(6, value));
+}
+
+function normalizeTemplatePalette(template: AestheticTemplate): AestheticTemplate {
+  const articleTypeLayers: AestheticTemplate['articleTypeLayers'] = {};
+  Object.entries(template.articleTypeLayers ?? {}).forEach(([key, layer]) => {
+    if (!layer) return;
+    articleTypeLayers[key as ArticleTypeKey] = {
+      ...layer,
+      accentColor: remapPaletteColor(layer.accentColor),
+      surfaceTint: remapPaletteColor(layer.surfaceTint),
+      borderRadius: remapRadius(layer.borderRadius),
+    };
+  });
+
+  const blockLayers: AestheticTemplate['blockLayers'] = {};
+  Object.entries(template.blockLayers ?? {}).forEach(([key, layer]) => {
+    if (!layer) return;
+    blockLayers[key as CanvasBlockType] = {
+      ...layer,
+      accentColor: remapPaletteColor(layer.accentColor),
+      backgroundColor: remapPaletteColor(layer.backgroundColor),
+      textColor: remapPaletteColor(layer.textColor),
+      borderColor: remapPaletteColor(layer.borderColor),
+      borderRadius: remapRadius(layer.borderRadius),
+    };
+  });
+
+  return {
+    ...template,
+    blogLayer: {
+      ...template.blogLayer,
+      accentColor: remapPaletteColor(template.blogLayer.accentColor) ?? template.blogLayer.accentColor,
+      surfaceBg: remapPaletteColor(template.blogLayer.surfaceBg) ?? template.blogLayer.surfaceBg,
+      surfaceSubtle: remapPaletteColor(template.blogLayer.surfaceSubtle) ?? template.blogLayer.surfaceSubtle,
+      textPrimary: remapPaletteColor(template.blogLayer.textPrimary) ?? template.blogLayer.textPrimary,
+      textSecondary: remapPaletteColor(template.blogLayer.textSecondary) ?? template.blogLayer.textSecondary,
+      borderColor: remapPaletteColor(template.blogLayer.borderColor) ?? template.blogLayer.borderColor,
+      borderRadius: remapRadius(template.blogLayer.borderRadius) ?? template.blogLayer.borderRadius,
+    },
+    articleTypeLayers,
+    blockLayers,
+  };
+}
 
 const DENSITY_DEFAULTS: Record<SpacingDensity, { paddingY: number; paddingX: number; marginY: number }> = {
   compact: { paddingY: 10, paddingX: 14, marginY: 12 },
@@ -284,37 +373,37 @@ export function createInitialTemplates(): AestheticTemplate[] {
 
   return [
     {
-      id: 'tpl_devpulse_blueprint',
-      name: 'DevPulse Blueprint Editorial',
+      id: 'tpl_dev_proyectos_guia',
+      name: 'Dev & Proyectos (Guía Técnica)',
       description:
-        'Sistema base de DevPulse Tech con énfasis en legibilidad de APIs, tutoriales guiados y bloques de código oscuros.',
-      targetBlogId: 'devpulse',
-      scenarios: ['technical-tutorial', 'architecture-deep-dive'],
+        'Sistema técnico para tutoriales, decisiones de arquitectura y bitácoras de proyectos con código legible.',
+      targetBlogId: 'dev-proyectos',
+      scenarios: ['technical-tutorial', 'architecture-deep-dive', 'product-launch'],
       archived: false,
       updatedAt: now,
-      blogLayer: sharedUtilsService.clone(BLOG_AESTHETIC_PRESETS['editorial-minimal'].layer),
+      blogLayer: sharedUtilsService.clone(BLOG_AESTHETIC_PRESETS['tech-terminal'].layer),
       articleTypeLayers: {
         tutorial: {
-          leadBadgeLabel: 'Tutorial Paso a Paso',
+          leadBadgeLabel: 'Guía Técnica',
           showToc: true,
           showReadingMeta: true,
           density: 'comfortable',
           recommendedBlocks: ['h2', 'paragraph', 'code', 'callout', 'list'],
         },
         'deep-dive': {
-          accentColor: '#1d4ed8',
+          accentColor: '#253745',
           contentMaxWidth: 840,
           headingFont: BUILTIN_PROSE_FONTS[2].value,
           headerStyle: 'banner',
-          leadBadgeLabel: 'Deep Dive Técnico',
+          leadBadgeLabel: 'Arquitectura del Proyecto',
           showToc: true,
           recommendedBlocks: ['h2', 'paragraph', 'quote', 'image', 'code'],
         },
         'release-notes': {
-          accentColor: '#059669',
+          accentColor: '#4A5C6A',
           density: 'compact',
           headerStyle: 'minimal',
-          leadBadgeLabel: 'Release Notes',
+          leadBadgeLabel: 'Release / Demo',
           showToc: false,
           recommendedBlocks: ['h2', 'callout', 'list', 'code'],
         },
@@ -324,13 +413,13 @@ export function createInitialTemplates(): AestheticTemplate[] {
           codeTheme: 'dark-slate',
           codeChrome: 'macos-dots',
           showLineNumbers: true,
-          borderRadius: 12,
+          borderRadius: 8,
           shadowStyle: 'elevated',
         },
         callout: {
           calloutSurface: 'left-bar',
           showCalloutIcon: true,
-          borderRadius: 10,
+          borderRadius: 8,
         },
         h2: {
           headingDecoration: 'bottom-rule',
@@ -343,63 +432,12 @@ export function createInitialTemplates(): AestheticTemplate[] {
       },
     },
     {
-      id: 'tpl_cloudnotes_ops',
-      name: 'CloudNotes Ops & Postmortem',
+      id: 'tpl_bitacora_upchiapas_build',
+      name: 'Bitácora UPChiapas (Build in Public)',
       description:
-        'Estética de consola de ingeniería para infraestructura cloud, despliegues y análisis de incidentes.',
-      targetBlogId: 'cloudnotes',
-      scenarios: ['incident-postmortem', 'architecture-deep-dive', 'product-launch'],
-      archived: false,
-      updatedAt: now,
-      blogLayer: sharedUtilsService.clone(BLOG_AESTHETIC_PRESETS['tech-terminal'].layer),
-      articleTypeLayers: {
-        'case-study': {
-          accentColor: '#dc2626',
-          surfaceTint: '#fffafa',
-          leadBadgeLabel: 'Postmortem & Causa Raíz',
-          showToc: true,
-          headerStyle: 'banner',
-          recommendedBlocks: ['callout', 'h2', 'list', 'code', 'quote'],
-        },
-        'deep-dive': {
-          accentColor: '#6d28d9',
-          contentMaxWidth: 880,
-          leadBadgeLabel: 'Arquitectura Cloud',
-          recommendedBlocks: ['h2', 'image', 'code', 'callout'],
-        },
-        'release-notes': {
-          accentColor: '#0891b2',
-          leadBadgeLabel: 'Platform Release',
-          density: 'compact',
-        },
-      },
-      blockLayers: {
-        code: {
-          codeTheme: 'midnight',
-          codeChrome: 'minimal-bar',
-          showLineNumbers: true,
-          borderRadius: 8,
-        },
-        callout: {
-          calloutSurface: 'outlined',
-          showCalloutIcon: true,
-          borderRadius: 8,
-        },
-        h2: {
-          headingDecoration: 'left-accent',
-        },
-        list: {
-          listMarker: 'check-badge',
-        },
-      },
-    },
-    {
-      id: 'tpl_frontendlab_atelier',
-      name: 'FrontendLab Atelier UI',
-      description:
-        'Plantilla editorial expresiva pensada para diseño de interfaces, CSS moderno y artículos visuales.',
-      targetBlogId: 'frontendlab',
-      scenarios: ['weekly-digest', 'product-launch', 'technical-tutorial'],
+        'Estética editorial y cercana para documentar avances, aprendizajes y decisiones de proyectos universitarios.',
+      targetBlogId: 'bitacora-upchiapas',
+      scenarios: ['weekly-digest', 'product-launch', 'incident-postmortem'],
       archived: false,
       updatedAt: now,
       blogLayer: sharedUtilsService.clone(BLOG_AESTHETIC_PRESETS['modern-magazine'].layer),
@@ -410,16 +448,22 @@ export function createInitialTemplates(): AestheticTemplate[] {
           fontSizeDelta: 1,
           lineHeight: 1.88,
           headerStyle: 'editorial-centered',
-          leadBadgeLabel: 'Ensayo UI / UX',
+          leadBadgeLabel: 'Bitácora Semanal',
           showToc: false,
           recommendedBlocks: ['paragraph', 'quote', 'image', 'divider'],
         },
-        tutorial: {
-          accentColor: '#047857',
-          headingFont: BUILTIN_PROSE_FONTS[1].value,
-          bodyFont: BUILTIN_PROSE_FONTS[0].value,
-          leadBadgeLabel: 'Taller Interactivo',
+        'case-study': {
+          accentColor: '#253745',
+          surfaceTint: '#F2F4F3',
+          leadBadgeLabel: 'Build in Public',
           showToc: true,
+          headerStyle: 'banner',
+          recommendedBlocks: ['callout', 'h2', 'list', 'image', 'quote'],
+        },
+        'release-notes': {
+          accentColor: '#4A5C6A',
+          leadBadgeLabel: 'Avance del Proyecto',
+          density: 'comfortable',
         },
       },
       blockLayers: {
@@ -434,7 +478,7 @@ export function createInitialTemplates(): AestheticTemplate[] {
         image: {
           imageFrame: 'elevated',
           imageCaptionAlign: 'center',
-          borderRadius: 16,
+          borderRadius: 8,
         },
         divider: {
           dividerPattern: 'dots',
@@ -442,12 +486,12 @@ export function createInitialTemplates(): AestheticTemplate[] {
       },
     },
     {
-      id: 'tpl_dbcraft_reference',
-      name: 'DBCraft Query & Benchmark',
+      id: 'tpl_codigo_gym_rutina',
+      name: 'Código & Gym (Rutina y Disciplina)',
       description:
-        'Plantilla de referencia rápida para benchmarks SQL, planes de ejecución y guías de indexación.',
-      targetBlogId: 'dbcraft',
-      scenarios: ['benchmark-comparison', 'technical-tutorial'],
+        'Plantilla clara y motivacional para rutinas, disciplina, métricas personales y hábitos sostenibles.',
+      targetBlogId: 'codigo-gym',
+      scenarios: ['weekly-digest', 'benchmark-comparison', 'technical-tutorial'],
       archived: false,
       updatedAt: now,
       blogLayer: sharedUtilsService.clone(BLOG_AESTHETIC_PRESETS['clean-docs'].layer),
@@ -455,14 +499,20 @@ export function createInitialTemplates(): AestheticTemplate[] {
         cheatsheet: {
           density: 'compact',
           contentMaxWidth: 900,
-          leadBadgeLabel: 'Cheat Sheet SQL',
+          leadBadgeLabel: 'Rutina Express',
           showToc: true,
-          recommendedBlocks: ['h2', 'code', 'list', 'callout'],
+          recommendedBlocks: ['h2', 'list', 'callout', 'code'],
         },
         'deep-dive': {
-          accentColor: '#c2410c',
-          leadBadgeLabel: 'Benchmark Lab',
+          accentColor: '#4A5C6A',
+          leadBadgeLabel: 'Plan y Progreso',
           recommendedBlocks: ['h2', 'code', 'image', 'callout', 'quote'],
+        },
+        opinion: {
+          headingFont: BUILTIN_PROSE_FONTS[1].value,
+          leadBadgeLabel: 'Disciplina',
+          showToc: false,
+          recommendedBlocks: ['paragraph', 'quote', 'callout', 'divider'],
         },
       },
       blockLayers: {
@@ -478,6 +528,9 @@ export function createInitialTemplates(): AestheticTemplate[] {
           calloutSurface: 'soft-tint',
           showCalloutIcon: true,
         },
+        list: {
+          listMarker: 'check-badge',
+        },
       },
     },
   ];
@@ -488,42 +541,50 @@ export function createInitialAssignments(): BlogScenarioAssignment[] {
   return [
     {
       id: 'asg_1',
-      blogId: 'devpulse',
+      blogId: 'dev-proyectos',
       scenarioKey: 'technical-tutorial',
-      templateId: 'tpl_devpulse_blueprint',
+      templateId: 'tpl_dev_proyectos_guia',
       articleType: 'tutorial',
       updatedAt: now,
     },
     {
       id: 'asg_2',
-      blogId: 'devpulse',
+      blogId: 'dev-proyectos',
       scenarioKey: 'architecture-deep-dive',
-      templateId: 'tpl_devpulse_blueprint',
+      templateId: 'tpl_dev_proyectos_guia',
       articleType: 'deep-dive',
       updatedAt: now,
     },
     {
       id: 'asg_3',
-      blogId: 'cloudnotes',
-      scenarioKey: 'incident-postmortem',
-      templateId: 'tpl_cloudnotes_ops',
-      articleType: 'case-study',
-      updatedAt: now,
-    },
-    {
-      id: 'asg_4',
-      blogId: 'frontendlab',
+      blogId: 'bitacora-upchiapas',
       scenarioKey: 'weekly-digest',
-      templateId: 'tpl_frontendlab_atelier',
+      templateId: 'tpl_bitacora_upchiapas_build',
       articleType: 'opinion',
       updatedAt: now,
     },
     {
+      id: 'asg_4',
+      blogId: 'bitacora-upchiapas',
+      scenarioKey: 'incident-postmortem',
+      templateId: 'tpl_bitacora_upchiapas_build',
+      articleType: 'case-study',
+      updatedAt: now,
+    },
+    {
       id: 'asg_5',
-      blogId: 'dbcraft',
+      blogId: 'codigo-gym',
       scenarioKey: 'benchmark-comparison',
-      templateId: 'tpl_dbcraft_reference',
+      templateId: 'tpl_codigo_gym_rutina',
       articleType: 'deep-dive',
+      updatedAt: now,
+    },
+    {
+      id: 'asg_6',
+      blogId: 'codigo-gym',
+      scenarioKey: 'weekly-digest',
+      templateId: 'tpl_codigo_gym_rutina',
+      articleType: 'opinion',
       updatedAt: now,
     },
   ];
@@ -543,10 +604,12 @@ export const templatesService = {
   loadTemplates(): AestheticTemplate[] {
     const saved = coreStorageService.getItem<AestheticTemplate[]>(TEMPLATES_STORAGE_KEY);
     if (Array.isArray(saved)) {
-      return saved.map((tpl) => ({
-        ...tpl,
-        archived: Boolean(tpl.archived),
-      }));
+      return saved.map((tpl) =>
+        normalizeTemplatePalette({
+          ...tpl,
+          archived: Boolean(tpl.archived),
+        }),
+      );
     }
     return createInitialTemplates();
   },

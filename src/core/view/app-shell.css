@@ -88,7 +88,7 @@
   align-items: center;
   gap: 10px;
   padding: 9px 11px;
-  border-radius: 9px;
+  border-radius: 8px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
@@ -112,7 +112,7 @@
 .app-nav-item.active {
   background: var(--accent-soft);
   color: var(--accent);
-  border-color: rgba(37, 99, 235, 0.25);
+  border-color: var(--border);
 }
 
 .app-nav-item-label {

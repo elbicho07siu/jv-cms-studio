@@ -12,6 +12,35 @@ import type {
   SiteComputedStats,
 } from '@dashboard/model/dashboard.model';
 import { sharedUtilsService } from '@shared/service/shared-utils.service';
+import { apiClient } from '@shared/service/api-client';
+import type { ApiDashboardResumen } from '@shared/model/api.model';
+
+export interface DashboardDataResult {
+  sites: ManagedSite[];
+  resumen: ApiDashboardResumen;
+}
+
+/** El API atribuye "Dev & Proyectos" al portafolio; el resto pertenece al Blog Dev. */
+const SITIO_POR_CATEGORIA: Record<string, string> = { 'Dev & Proyectos': 'Portafolio' };
+
+const SITE_META: Record<string, { id: string; domain: string; color: string }> = {
+  'Blog Dev': {
+    id: 'blog-dev',
+    domain: '127.0.0.1:5173',
+    color: 'var(--chart-1)',
+  },
+  Portafolio: {
+    id: 'portafolio',
+    domain: '127.0.0.1:5500',
+    color: 'var(--chart-2)',
+  },
+};
+
+const EXTRA_SITE_META_COLOR = 'var(--chart-3)';
+
+function siteNameForCategory(categoria: string): string {
+  return SITIO_POR_CATEGORIA[categoria] ?? 'Blog Dev';
+}
 
 export const DASHBOARD_PERIODS: Record<PeriodKey, PeriodConfig> = {
   '1d': {
@@ -72,79 +101,124 @@ export const DASHBOARD_PERIODS: Record<PeriodKey, PeriodConfig> = {
 
 export const INITIAL_MANAGED_SITES: ManagedSite[] = [
   {
-    id: 'devpulse',
-    name: 'DevPulse Tech',
-    domain: 'devpulse.io',
-    color: '#2563eb',
+    id: 'dev-proyectos',
+    name: 'Dev & Proyectos',
+    domain: '127.0.0.1:5500',
+    color: 'var(--chart-1)',
     weeklyVisits: 18450,
     delta: '+16.4%',
     retentionMin: 5.8,
-    retentionDelta: '+0.6 min',
+    retentionDelta: '—',
     articles: [
-      { id: 'a1', title: 'Caching HTTP en APIs modernas: ETag y Cache-Control', category: 'Backend & APIs', weeklyViews: 5420, retentionMin: 6.4, trend: '+22%' },
-      { id: 'a2', title: 'Patrones de Rate Limiting distribuido con Redis y TypeScript', category: 'Backend & APIs', weeklyViews: 4180, retentionMin: 7.1, trend: '+18%' },
-      { id: 'a3', title: 'Cómo depurar fugas de memoria en Node.js con Heap Snapshots', category: 'Performance', weeklyViews: 3290, retentionMin: 5.9, trend: '+9%' },
-      { id: 'a4', title: 'Migrando de REST a tRPC en monorepos TypeScript', category: 'Arquitectura', weeklyViews: 2810, retentionMin: 4.8, trend: '+12%' },
-      { id: 'a5', title: 'Guía práctica de WebSockets resilientes con reconexión exponencial', category: 'Backend & APIs', weeklyViews: 2750, retentionMin: 5.2, trend: '-3%' },
+      { id: 'a1', title: 'Caching HTTP en APIs modernas: ETag y Cache-Control', category: 'Dev & Proyectos', weeklyViews: 5420, retentionMin: 6.4, trend: '+22%' },
+      { id: 'a2', title: 'Patrones de Rate Limiting distribuido con Redis y TypeScript', category: 'Dev & Proyectos', weeklyViews: 4180, retentionMin: 7.1, trend: '+18%' },
+      { id: 'a3', title: 'Cómo depurar fugas de memoria en Node.js con Heap Snapshots', category: 'Dev & Proyectos', weeklyViews: 3290, retentionMin: 5.9, trend: '+9%' },
+      { id: 'a4', title: 'Migrando de REST a tRPC en monorepos TypeScript', category: 'Dev & Proyectos', weeklyViews: 2810, retentionMin: 4.8, trend: '+12%' },
+      { id: 'a5', title: 'Guía práctica de WebSockets resilientes con reconexión exponencial', category: 'Dev & Proyectos', weeklyViews: 2750, retentionMin: 5.2, trend: '-3%' },
     ],
   },
   {
-    id: 'cloudnotes',
-    name: 'CloudNotes',
-    domain: 'cloudnotes.dev',
-    color: '#7c3aed',
+    id: 'bitacora-upchiapas',
+    name: 'Bitácora UPChiapas',
+    domain: '127.0.0.1:5173',
+    color: 'var(--chart-2)',
     weeklyVisits: 12900,
     delta: '+11.2%',
     retentionMin: 6.5,
-    retentionDelta: '+0.8 min',
+    retentionDelta: '—',
     articles: [
-      { id: 'c1', title: 'Kubernetes Probes: Liveness vs Readiness en producción', category: 'DevOps & Cloud', weeklyViews: 4320, retentionMin: 7.4, trend: '+27%' },
-      { id: 'c2', title: 'Optimiza imágenes Docker multi-stage para Node y Go (-78% peso)', category: 'DevOps & Cloud', weeklyViews: 3610, retentionMin: 6.8, trend: '+15%' },
-      { id: 'c3', title: 'Terraform State Locking con S3 y DynamoDB paso a paso', category: 'Infraestructura', weeklyViews: 2540, retentionMin: 6.1, trend: '+6%' },
-      { id: 'c4', title: 'Observabilidad con OpenTelemetry sin disparar costos de trazas', category: 'DevOps & Cloud', weeklyViews: 2430, retentionMin: 5.7, trend: '+14%' },
+      { id: 'c1', title: 'Bitácora de despliegue: paso a paso de mi primer servicio en producción', category: 'Bitácora UPChiapas', weeklyViews: 4320, retentionMin: 7.4, trend: '+27%' },
+      { id: 'c2', title: 'Build in Public: cómo organicé mis sprints universitarios', category: 'Bitácora UPChiapas', weeklyViews: 3610, retentionMin: 6.8, trend: '+15%' },
+      { id: 'c3', title: 'Aprendizajes de una semana optimizando consultas y sueño', category: 'Bitácora UPChiapas', weeklyViews: 2540, retentionMin: 6.1, trend: '+6%' },
+      { id: 'c4', title: 'De idea a MVP: decisiones técnicas de mi proyecto final', category: 'Bitácora UPChiapas', weeklyViews: 2430, retentionMin: 5.7, trend: '+14%' },
     ],
   },
   {
-    id: 'frontendlab',
-    name: 'FrontendLab',
-    domain: 'frontendlab.es',
-    color: '#059669',
+    id: 'codigo-gym',
+    name: 'Código & Gym',
+    domain: '127.0.0.1:5173',
+    color: 'var(--chart-3)',
     weeklyVisits: 9640,
     delta: '+8.7%',
     retentionMin: 4.1,
-    retentionDelta: '+0.3 min',
+    retentionDelta: '—',
     articles: [
-      { id: 'f1', title: 'CSS Container Queries vs Media Queries con ejemplos interactivos', category: 'Frontend & UI', weeklyViews: 3580, retentionMin: 4.6, trend: '+19%' },
-      { id: 'f2', title: 'Señales y reactividad granular: entendiendo el modelo mental', category: 'Frontend & UI', weeklyViews: 2640, retentionMin: 4.3, trend: '+11%' },
-      { id: 'f3', title: 'Accesibilidad en modales y menús con teclado y ARIA', category: 'UI / UX', weeklyViews: 1920, retentionMin: 3.9, trend: '+4%' },
-      { id: 'f4', title: 'View Transitions API en aplicaciones multipágina', category: 'Frontend & UI', weeklyViews: 1500, retentionMin: 3.4, trend: '-5%' },
-    ],
-  },
-  {
-    id: 'dbcraft',
-    name: 'DBCraft',
-    domain: 'dbcraft.io',
-    color: '#ea580c',
-    weeklyVisits: 7310,
-    delta: '+19.1%',
-    retentionMin: 7.3,
-    retentionDelta: '+1.1 min',
-    articles: [
-      { id: 'd1', title: 'Índices GIN y JSONB en PostgreSQL: cuándo usarlos y cuándo evitarlos', category: 'Bases de Datos', weeklyViews: 3120, retentionMin: 8.2, trend: '+31%' },
-      { id: 'd2', title: 'EXPLAIN ANALYZE explicado desde cero con consultas lentas reales', category: 'Bases de Datos', weeklyViews: 2290, retentionMin: 7.5, trend: '+21%' },
-      { id: 'd3', title: 'Estrategias de particionamiento por rango de fechas en SQL', category: 'Bases de Datos', weeklyViews: 1900, retentionMin: 6.1, trend: '+8%' },
+      { id: 'f1', title: 'Rutina y disciplina: cómo mantener el código y el entrenamiento', category: 'Código & Gym', weeklyViews: 3580, retentionMin: 4.6, trend: '+19%' },
+      { id: 'f2', title: 'Hábitos de recuperación para developers que entrenan', category: 'Código & Gym', weeklyViews: 2640, retentionMin: 4.3, trend: '+11%' },
+      { id: 'f3', title: 'Medir progreso: métricas útiles en el gimnasio y en el repo', category: 'Código & Gym', weeklyViews: 1920, retentionMin: 3.9, trend: '+4%' },
+      { id: 'f4', title: 'Plan semanal de fuerza, cardio y revisiones de código', category: 'Código & Gym', weeklyViews: 1500, retentionMin: 3.4, trend: '-5%' },
     ],
   },
 ];
 
-const EXTRA_SITE_PALETTE = ['#0891b2', '#db2777', '#65a30d', '#4f46e5', '#ca8a04'];
+const EXTRA_SITE_PALETTE = [
+  'var(--chart-4)',
+  'var(--chart-3)',
+  'var(--chart-2)',
+  'var(--chart-1)',
+  'var(--text-secondary)',
+];
 
 export const dashboardDataService = {
+  /** Convierte las métricas de la API a la estructura que ya consumen las gráficas. */
+  async fetchDashboardData(): Promise<DashboardDataResult> {
+    const metrics = await apiClient.getMetrics();
+    const sitios = metrics.por_sitio.length
+      ? metrics.por_sitio
+      : [
+          {
+            sitio: 'Blog Dev',
+            articulos: metrics.resumen.articulos_activos,
+            visitas: metrics.resumen.visitas_totales,
+            visitantes_unicos: metrics.resumen.visitantes_unicos,
+            retencion_promedio: metrics.resumen.retencion_promedio,
+          },
+        ];
+
+    const sites = sitios.map((sitio, index) => {
+      const meta = SITE_META[sitio.sitio] ?? {
+        id: `sitio-${index + 1}`,
+        domain: 'sitio.local',
+        color: EXTRA_SITE_META_COLOR,
+      };
+
+      const articles = metrics.top_articulos
+        .filter((articulo) => siteNameForCategory(articulo.categoria) === sitio.sitio)
+        .map((articulo) => ({
+          id: articulo.slug,
+          title: articulo.titulo,
+          category: articulo.categoria,
+          weeklyViews: articulo.visitas,
+          retentionMin: articulo.retencion_promedio,
+          trend: '—',
+        }));
+
+      return {
+        id: meta.id,
+        name: sitio.sitio,
+        domain: meta.domain,
+        color: meta.color,
+        weeklyVisits: sitio.visitas,
+        weeklyUnique: sitio.visitantes_unicos,
+        delta: '—',
+        retentionMin: sitio.retencion_promedio,
+        retentionDelta: '—',
+        articles,
+      };
+    });
+
+    return { sites, resumen: metrics.resumen };
+  },
+
   computeSiteStats(sites: ManagedSite[], periodKey: PeriodKey): SiteComputedStats[] {
     const period = DASHBOARD_PERIODS[periodKey];
+    const baseUniqueRatio = DASHBOARD_PERIODS['1w'].uniqueRatio;
     const prelim = sites.map((site) => {
       const visits = Math.round(site.weeklyVisits * period.factor);
-      const unique = Math.round(visits * period.uniqueRatio);
+      const unique =
+        site.weeklyUnique != null
+          ? Math.round(site.weeklyUnique * period.factor * (period.uniqueRatio / baseUniqueRatio))
+          : Math.round(visits * period.uniqueRatio);
       const retention = Math.max(0.8, Number((site.retentionMin + period.retOffset).toFixed(1)));
       return { ...site, visits, unique, retention };
     });
@@ -156,12 +230,24 @@ export const dashboardDataService = {
     }));
   },
 
-  computeGlobalSummary(allSiteStats: SiteComputedStats[]): GlobalQuadrantSummary {
-    const totalVisits = allSiteStats.reduce((sum, s) => sum + s.visits, 0);
-    const totalUnique = allSiteStats.reduce((sum, s) => sum + s.unique, 0);
-    const articlesCount = allSiteStats.reduce((sum, s) => sum + s.articles.length, 0);
-    const weightedRetention =
-      totalVisits > 0
+  computeGlobalSummary(
+    allSiteStats: SiteComputedStats[],
+    periodKey: PeriodKey,
+    resumen?: ApiDashboardResumen,
+  ): GlobalQuadrantSummary {
+    const resumenApi = periodKey === '1w' ? resumen : undefined;
+    const totalVisits = resumenApi
+      ? resumenApi.visitas_totales
+      : allSiteStats.reduce((sum, s) => sum + s.visits, 0);
+    const totalUnique = resumenApi
+      ? resumenApi.visitantes_unicos
+      : allSiteStats.reduce((sum, s) => sum + s.unique, 0);
+    const articlesCount = resumenApi
+      ? resumenApi.articulos_activos
+      : allSiteStats.reduce((sum, s) => sum + s.articles.length, 0);
+    const weightedRetention = resumenApi
+      ? resumenApi.retencion_promedio
+      : totalVisits > 0
         ? allSiteStats.reduce((sum, s) => sum + s.retention * s.visits, 0) / totalVisits
         : 0;
 
@@ -170,7 +256,7 @@ export const dashboardDataService = {
       articlesCount,
       totalVisits,
       totalUnique,
-      weightedRetention,
+      weightedRetention: Number(weightedRetention.toFixed(1)),
     };
   },
 
@@ -326,7 +412,7 @@ export const dashboardDataService = {
       weeklyVisits,
       delta: '+12.0%',
       retentionMin,
-      retentionDelta: '+0.4 min',
+      retentionDelta: '—',
       articles: [
         {
           id: `${newId}_1`,
@@ -368,7 +454,7 @@ export const dashboardDataService = {
       'Sitio',
       'Periodo',
       'Visualizaciones',
-      'Retencion_Min_Usuario',
+      'Retencion_Porcentaje',
       'Tendencia',
     ];
     const rows = this.buildRankingRows(activeSites, periodKey, '', 999);

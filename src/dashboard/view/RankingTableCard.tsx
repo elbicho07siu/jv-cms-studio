@@ -125,7 +125,7 @@ export function RankingTableCard({
                     <td>
                       <span className="retention-pill" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                         <IconClock size={12} />
-                        {row.retention} min
+                        {row.retention}%
                       </span>
                     </td>
                     <td>

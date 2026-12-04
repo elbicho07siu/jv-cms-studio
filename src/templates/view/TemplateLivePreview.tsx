@@ -39,15 +39,15 @@ interface TemplateLivePreviewProps {
 
 const SHADOW_MAP = {
   none: 'none',
-  soft: '0 4px 14px rgba(15, 23, 42, 0.08)',
-  elevated: '0 12px 28px rgba(15, 23, 42, 0.16)',
+  soft: 'none',
+  elevated: 'none',
 };
 
 const CODE_THEME_COLORS = {
-  'dark-slate': { bg: '#0f172a', header: '#1e293b', text: '#e2e8f0', border: '#334155' },
-  midnight: { bg: '#09090b', header: '#18181b', text: '#f4f4f5', border: '#27272a' },
-  'emerald-cli': { bg: '#042f2e', header: '#115e59', text: '#ccfbf1', border: '#0f766e' },
-  'light-paper': { bg: '#f8fafc', header: '#e2e8f0', text: '#0f172a', border: '#cbd5e1' },
+  'dark-slate': { bg: '#11212D', header: '#253745', text: '#CCD0CE', border: '#253745' },
+  midnight: { bg: '#06141B', header: '#11212D', text: '#CCD0CE', border: '#253745' },
+  'emerald-cli': { bg: '#253745', header: '#4A5C6A', text: '#CCD0CE', border: '#4A5C6A' },
+  'light-paper': { bg: '#F2F4F3', header: '#CCD0CE', text: '#06141B', border: '#CCD0CE' },
 };
 
 export function TemplateLivePreview({
@@ -234,7 +234,7 @@ export function TemplateLivePreview({
                 style={{
                   background: resolvedArticle.surfaceSubtle.value,
                   borderColor: resolvedArticle.borderColor.value,
-                  borderRadius: `${Math.max(4, resolvedArticle.borderRadius.value - 2)}px`,
+                  borderRadius: `${Math.max(6, resolvedArticle.borderRadius.value - 2)}px`,
                 }}
               >
                 <strong style={{ color: resolvedArticle.accentColor.value }}>
@@ -354,9 +354,9 @@ export function TemplateLivePreview({
                     <div className="tpl-blk-code-left">
                       {codeBlk.codeChrome === 'macos-dots' && (
                         <div className="tpl-code-dots">
-                          <span style={{ background: '#ef4444' }} />
-                          <span style={{ background: '#f59e0b' }} />
-                          <span style={{ background: '#10b981' }} />
+                          <span style={{ background: '#4A5C6A' }} />
+                          <span style={{ background: '#9BA8AB' }} />
+                          <span style={{ background: '#CCD0CE' }} />
                         </div>
                       )}
                       <span>resolveHierarchy.ts</span>
@@ -464,7 +464,7 @@ export function TemplateLivePreview({
                   className="tpl-blk-image-placeholder"
                   style={{
                     background: `linear-gradient(135deg, ${resolvedArticle.accentColor.value}22, ${resolvedArticle.accentColor.value}08)`,
-                    borderRadius: `${Math.max(4, imageBlk.borderRadius.value - 4)}px`,
+                    borderRadius: `${Math.max(6, imageBlk.borderRadius.value - 4)}px`,
                   }}
                 >
                   <IconImage size={18} />

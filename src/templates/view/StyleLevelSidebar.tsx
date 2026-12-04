@@ -1,20 +1,3 @@
-import type { ReactNode } from 'react';
-import {
-  IconChartBar,
-  IconCode,
-  IconFileEdit,
-  IconImage,
-  IconLightbulb,
-  IconList,
-  IconMicroscope,
-  IconMinus,
-  IconQuote,
-  IconRocket,
-  IconSidebarPanel,
-  IconTypeParagraph,
-  IconWrench,
-  IconZap,
-} from '@shared/view/SvgIcons';
 import type {
   AestheticTemplate,
   ArticleTypeKey,
@@ -37,50 +20,9 @@ interface StyleLevelSidebarProps {
   selectedBlockType: CanvasBlockType;
   resolvedArticle: ResolvedArticleAesthetic;
   resolvedBlocksMap: Record<CanvasBlockType, ResolvedBlockAesthetic>;
-  collapsed: boolean;
-  onToggleCollapse: () => void;
   onSelectLayer: (layer: HierarchyLayer) => void;
   onSelectArticleType: (type: ArticleTypeKey) => void;
   onSelectBlockType: (type: CanvasBlockType) => void;
-}
-
-function renderArticleTypeIcon(key: ArticleTypeKey): ReactNode {
-  switch (key) {
-    case 'tutorial':
-      return <IconWrench size={13} />;
-    case 'deep-dive':
-      return <IconMicroscope size={13} />;
-    case 'release-notes':
-      return <IconRocket size={13} />;
-    case 'case-study':
-      return <IconChartBar size={13} />;
-    case 'opinion':
-      return <IconFileEdit size={13} />;
-    case 'cheatsheet':
-      return <IconZap size={13} />;
-  }
-}
-
-function renderCanvasBlockIcon(type: CanvasBlockType, codeBadge: string): ReactNode {
-  switch (type) {
-    case 'paragraph':
-      return <IconTypeParagraph size={12} />;
-    case 'code':
-      return <IconCode size={12} />;
-    case 'callout':
-      return <IconLightbulb size={12} />;
-    case 'quote':
-      return <IconQuote size={12} />;
-    case 'list':
-      return <IconList size={12} />;
-    case 'image':
-      return <IconImage size={12} />;
-    case 'divider':
-      return <IconMinus size={12} />;
-    case 'h2':
-    case 'h3':
-      return <span className="tpl-block-badge-txt">{codeBadge}</span>;
-  }
 }
 
 export function StyleLevelSidebar({
@@ -90,8 +32,6 @@ export function StyleLevelSidebar({
   selectedBlockType,
   resolvedArticle,
   resolvedBlocksMap,
-  collapsed,
-  onToggleCollapse,
   onSelectLayer,
   onSelectArticleType,
   onSelectBlockType,
@@ -103,188 +43,92 @@ export function StyleLevelSidebar({
     0,
   );
 
-  if (collapsed) {
-    return (
-      <aside className="tpl-level-sidebar collapsed" aria-label="Selector de nivel de estilos">
-        <div className="tpl-level-rail-top">
-          <button
-            type="button"
-            className="btn btn-icon btn-sm"
-            data-tooltip="Expandir selector de niveles de estilo"
-            onClick={onToggleCollapse}
-          >
-            <IconSidebarPanel size={15} />
-          </button>
-        </div>
-
-        <div className="tpl-level-rail-items">
-          <button
-            type="button"
-            className={`tpl-rail-step ${activeLayer === 'blog' ? 'active layer-1' : ''}`}
-            data-tooltip={`Nivel 1 · Estética del Blog (${presetLabel})`}
-            onClick={() => onSelectLayer('blog')}
-          >
-            <span>1</span>
-          </button>
-
-          <button
-            type="button"
-            className={`tpl-rail-step ${activeLayer === 'article-type' ? 'active layer-2' : ''}`}
-            data-tooltip={`Nivel 2 · Tipo de Artículo (${resolvedArticle.articleOverrideCount} ajustes)`}
-            onClick={() => onSelectLayer('article-type')}
-          >
-            <span>2</span>
-          </button>
-
-          <button
-            type="button"
-            className={`tpl-rail-step ${activeLayer === 'block' ? 'active layer-3' : ''}`}
-            data-tooltip={`Nivel 3 · Canvas Blocks (${totalBlockOverrides} ajustes)`}
-            onClick={() => onSelectLayer('block')}
-          >
-            <span>3</span>
-          </button>
-        </div>
-      </aside>
-    );
-  }
-
   return (
-    <aside className="tpl-level-sidebar" aria-label="Selector de nivel de estilos">
+    <aside className="tpl-level-sidebar" aria-label="Selectores de nivel de estilo">
       <div className="tpl-level-sidebar-head">
         <div>
           <h2 className="tpl-panel-title">Niveles de Estilo</h2>
-          <p className="tpl-panel-sub">Cascada jerárquica en 3 capas</p>
+          <p className="tpl-panel-sub">Selecciona la capa que quieres editar</p>
         </div>
-        <button
-          type="button"
-          className="btn btn-icon btn-sm"
-          data-tooltip="Contraer panel de niveles de estilo"
-          onClick={onToggleCollapse}
-        >
-          <IconSidebarPanel size={15} />
-        </button>
       </div>
 
-      <div className="tpl-level-sidebar-scroll">
-        {/* Nivel 1: Estética General del Blog */}
-        <section className={`tpl-level-group ${activeLayer === 'blog' ? 'active layer-1' : ''}`}>
-          <button
-            type="button"
-            className="tpl-level-trigger"
-            data-tooltip="Capa base: paleta, tipografía y layout general del blog"
-            onClick={() => onSelectLayer('blog')}
+      <div className="tpl-level-sidebar-scroll tpl-level-select-list">
+        <div className="tpl-level-select-group">
+          <label className="tpl-select-label" htmlFor="tpl-layer-select">
+            Nivel
+          </label>
+          <select
+            id="tpl-layer-select"
+            className="control-select"
+            value={activeLayer}
+            onChange={(e) => onSelectLayer(e.target.value as HierarchyLayer)}
           >
-            <span className="tpl-level-num layer-1">1</span>
-            <div className="tpl-level-meta">
-              <strong>Estética del Blog</strong>
-              <span>Base global · {presetLabel}</span>
-            </div>
-            <span
-              className="tpl-swatch"
-              style={{ background: template.blogLayer.accentColor }}
-            />
-          </button>
-        </section>
+            <option value="blog">1 · Estética del Blog</option>
+            <option value="article-type">
+              2 · Tipo de Artículo ({resolvedArticle.articleOverrideCount})
+            </option>
+            <option value="block">3 · Canvas Blocks ({totalBlockOverrides})</option>
+          </select>
+        </div>
 
-        {/* Nivel 2: Tipo de Artículo */}
-        <section
-          className={`tpl-level-group ${activeLayer === 'article-type' ? 'active layer-2' : ''}`}
-        >
-          <button
-            type="button"
-            className="tpl-level-trigger"
-            data-tooltip="Segunda capa: hereda del blog y adapta según el tipo de artículo"
-            onClick={() => onSelectLayer('article-type')}
+        <div className="tpl-level-select-group">
+          <label className="tpl-select-label" htmlFor="tpl-article-type-select">
+            Tipo de artículo
+          </label>
+          <select
+            id="tpl-article-type-select"
+            className="control-select"
+            value={selectedArticleType}
+            onChange={(e) => onSelectArticleType(e.target.value as ArticleTypeKey)}
           >
-            <span className="tpl-level-num layer-2">2</span>
-            <div className="tpl-level-meta">
-              <strong>Tipo de Artículo</strong>
-              <span>{resolvedArticle.articleOverrideCount} ajustes activos</span>
-            </div>
-          </button>
-
-          <div className="tpl-level-sublist">
             {ARTICLE_TYPE_DEFINITIONS.map((def) => {
-              const overrides = template.articleTypeLayers[def.key];
-              const overrideCount = overrides
-                ? Object.values(overrides).filter((v) => v !== undefined).length
-                : 0;
-              const isItemActive =
-                activeLayer === 'article-type' && selectedArticleType === def.key;
-              const isSelectedType = selectedArticleType === def.key;
-
+              const overrideCount = Object.values(template.articleTypeLayers[def.key] || {}).filter(
+                (value) => value !== undefined,
+              ).length;
               return (
-                <button
-                  key={def.key}
-                  type="button"
-                  className={`tpl-level-subitem ${isItemActive ? 'active layer-2' : isSelectedType ? 'current' : ''}`}
-                  data-tooltip={def.description}
-                  onClick={() => onSelectArticleType(def.key)}
-                >
-                  <span className="tpl-subitem-icon">{renderArticleTypeIcon(def.key)}</span>
-                  <span className="tpl-subitem-label">{def.label}</span>
-                  {overrideCount > 0 && (
-                    <span className="tpl-subitem-badge layer-2">{overrideCount}</span>
-                  )}
-                </button>
+                <option key={def.key} value={def.key}>
+                  {def.label}
+                  {overrideCount > 0 ? ` · ${overrideCount} ajustes` : ''}
+                </option>
               );
             })}
-          </div>
-        </section>
+          </select>
+        </div>
 
-        {/* Nivel 3: Canvas Blocks */}
-        <section className={`tpl-level-group ${activeLayer === 'block' ? 'active layer-3' : ''}`}>
-          <button
-            type="button"
-            className="tpl-level-trigger"
-            data-tooltip="Última capa: afina la estética individual de cada Canvas Block"
-            onClick={() => onSelectLayer('block')}
+        <div className="tpl-level-select-group">
+          <label className="tpl-select-label" htmlFor="tpl-block-type-select">
+            Bloque del lienzo
+          </label>
+          <select
+            id="tpl-block-type-select"
+            className="control-select"
+            value={selectedBlockType}
+            onChange={(e) => onSelectBlockType(e.target.value as CanvasBlockType)}
           >
-            <span className="tpl-level-num layer-3">3</span>
-            <div className="tpl-level-meta">
-              <strong>Canvas Blocks</strong>
-              <span>{totalBlockOverrides} ajustes en bloques</span>
-            </div>
-          </button>
-
-          <div className="tpl-level-sublist">
             {CANVAS_BLOCK_DEFINITIONS.map((def) => {
-              const res = resolvedBlocksMap[def.type];
-              const isItemActive = activeLayer === 'block' && selectedBlockType === def.type;
-              const isSelectedBlock = selectedBlockType === def.type;
-
+              const overrideCount = resolvedBlocksMap[def.type]?.blockOverrideCount ?? 0;
               return (
-                <button
-                  key={def.type}
-                  type="button"
-                  className={`tpl-level-subitem ${isItemActive ? 'active layer-3' : isSelectedBlock ? 'current' : ''}`}
-                  data-tooltip={def.description}
-                  onClick={() => onSelectBlockType(def.type)}
-                >
-                  <span className="tpl-subitem-icon">
-                    {renderCanvasBlockIcon(def.type, def.codeBadge)}
-                  </span>
-                  <span className="tpl-subitem-label">{def.label}</span>
-                  {res.blockOverrideCount > 0 && (
-                    <span className="tpl-subitem-badge layer-3">{res.blockOverrideCount}</span>
-                  )}
-                </button>
+                <option key={def.type} value={def.type}>
+                  {def.label}
+                  {overrideCount > 0 ? ` · ${overrideCount} ajustes` : ''}
+                </option>
               );
             })}
-          </div>
-        </section>
-      </div>
+          </select>
+        </div>
 
-      <div className="tpl-level-sidebar-foot">
-        <div className="tpl-level-template-pill">
-          <span
-            className="tpl-swatch"
-            style={{ background: template.blogLayer.accentColor }}
-          />
-          <div className="tpl-level-template-text">
+        <div className="tpl-level-summary">
+          <div>
+            <span>Plantilla</span>
             <strong>{template.name}</strong>
-            <span>{targetBlog ? targetBlog.name : 'Multi-blog'} · {presetLabel}</span>
+          </div>
+          <div>
+            <span>Blog</span>
+            <strong>{targetBlog?.name ?? 'Multi-blog'}</strong>
+          </div>
+          <div>
+            <span>Preset</span>
+            <strong>{presetLabel}</strong>
           </div>
         </div>
       </div>

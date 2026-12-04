@@ -33,7 +33,7 @@ export function DashboardView({
             <div className="brand-icon">
               <IconChartBar size={15} />
             </div>
-            <span>InkStack Analytics</span>
+            <span>JV CMS Analytics</span>
           </div>
 
           <div className="site-selector-wrap">
@@ -84,6 +84,17 @@ export function DashboardView({
       </header>
 
       <main className="dashboard-container">
+        {vm.metricsError && (
+          <div className="metrics-notice" role="status">
+            <span>
+              No se pudo conectar con la API; se muestran datos de respaldo. {vm.metricsError}
+            </span>
+            <button type="button" className="btn btn-sm" onClick={() => void vm.reloadMetrics()}>
+              Reintentar
+            </button>
+          </div>
+        )}
+
         <section className="filter-bar">
           <div className="period-group">
             <span className="filter-title">Periodo de tiempo:</span>
@@ -103,8 +114,15 @@ export function DashboardView({
           </div>
 
           <div className="period-meta">
+            <span className={`data-source-badge ${vm.dataSource}`}>
+              {vm.isLoadingMetrics
+                ? 'Conectando con la API…'
+                : vm.dataSource === 'api'
+                  ? 'Datos en vivo de la API'
+                  : 'Datos de respaldo'}
+            </span>
             <span>
-              Mostrando datos estáticos de: <strong>{vm.activeScopeLabel}</strong>
+              Mostrando datos de: <strong>{vm.activeScopeLabel}</strong>
             </span>
           </div>
         </section>

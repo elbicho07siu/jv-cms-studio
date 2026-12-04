@@ -4,6 +4,7 @@ import {
   IconCheck,
   IconLayers,
   IconPlus,
+  IconSidebarPanel,
   IconThemeContrast,
 } from '@shared/view/SvgIcons';
 import type { ScenarioKey } from '@templates/model/templates.model';
@@ -51,7 +52,7 @@ export function TemplatesView({
             <div className="brand-icon">
               <IconLayers size={15} />
             </div>
-            <span>InkStack Plantillas</span>
+            <span>JV CMS Plantillas</span>
           </div>
 
           {canRenderEditor ? (
@@ -174,34 +175,9 @@ export function TemplatesView({
             selectedBlockType={vm.selectedBlockType}
             resolvedArticle={vm.resolvedArticleAesthetic}
             resolvedBlocksMap={vm.resolvedBlocksMap}
-            collapsed={vm.styleSidebarCollapsed}
-            onToggleCollapse={vm.toggleStyleSidebarCollapsed}
             onSelectLayer={vm.setActiveLayer}
             onSelectArticleType={vm.selectArticleTypeFromSidebar}
             onSelectBlockType={vm.selectBlockTypeFromSidebar}
-          />
-
-          <HierarchyLayerEditor
-            template={activeTemplate}
-            activeLayer={vm.activeLayer}
-            selectedArticleType={vm.selectedArticleType}
-            selectedBlockType={vm.selectedBlockType}
-            resolvedArticle={vm.resolvedArticleAesthetic}
-            resolvedBlock={vm.activeResolvedBlock}
-            styleSidebarCollapsed={vm.styleSidebarCollapsed}
-            onToggleStyleSidebar={vm.toggleStyleSidebarCollapsed}
-            onSelectArticleType={vm.setSelectedArticleType}
-            onSelectBlockType={vm.setSelectedBlockType}
-            onUpdateMeta={vm.updateTemplateMeta}
-            onToggleScenario={vm.toggleTemplateScenario}
-            onApplyPreset={vm.applyBlogPreset}
-            onUpdateBlogLayer={vm.updateBlogLayer}
-            onUpdateArticleLayer={vm.updateArticleTypeLayer}
-            onResetArticleField={vm.resetArticleTypeField}
-            onResetAllArticleOverrides={vm.resetAllArticleTypeOverrides}
-            onUpdateBlockLayer={vm.updateBlockLayer}
-            onResetBlockField={vm.resetBlockField}
-            onResetAllBlockOverrides={vm.resetAllBlockOverrides}
           />
 
           <TemplateLivePreview
@@ -218,6 +194,42 @@ export function TemplatesView({
             onInspectBlock={vm.inspectBlockFromPreview}
             onSelectLayer={vm.setActiveLayer}
           />
+
+          {vm.styleSidebarCollapsed ? (
+            <aside className="tpl-style-rail" aria-label="Panel de estilos contraído">
+              <button
+                type="button"
+                className="btn btn-icon btn-sm"
+                data-tooltip="Expandir el panel de configuración de estilos"
+                onClick={vm.toggleStyleSidebarCollapsed}
+              >
+                <IconSidebarPanel size={15} />
+              </button>
+              <span className="tpl-style-rail-label">Estilos</span>
+            </aside>
+          ) : (
+            <HierarchyLayerEditor
+              template={activeTemplate}
+              activeLayer={vm.activeLayer}
+              selectedArticleType={vm.selectedArticleType}
+              selectedBlockType={vm.selectedBlockType}
+              resolvedArticle={vm.resolvedArticleAesthetic}
+              resolvedBlock={vm.activeResolvedBlock}
+              onToggleStyleSidebar={vm.toggleStyleSidebarCollapsed}
+              onSelectArticleType={vm.setSelectedArticleType}
+              onSelectBlockType={vm.setSelectedBlockType}
+              onUpdateMeta={vm.updateTemplateMeta}
+              onToggleScenario={vm.toggleTemplateScenario}
+              onApplyPreset={vm.applyBlogPreset}
+              onUpdateBlogLayer={vm.updateBlogLayer}
+              onUpdateArticleLayer={vm.updateArticleTypeLayer}
+              onResetArticleField={vm.resetArticleTypeField}
+              onResetAllArticleOverrides={vm.resetAllArticleTypeOverrides}
+              onUpdateBlockLayer={vm.updateBlockLayer}
+              onResetBlockField={vm.resetBlockField}
+              onResetAllBlockOverrides={vm.resetAllBlockOverrides}
+            />
+          )}
         </main>
       ) : (
         <TemplateAdminView

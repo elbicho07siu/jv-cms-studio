@@ -32,7 +32,8 @@ interface EditorPaneProps {
   focusedBlockId: string | null;
   draggedBlockId: string | null;
   dropHint: { blockId: string; position: 'above' | 'below' } | null;
-  onFocusHandled: () => void;
+  onSelectBlock: (blockId: string | null) => void;
+  onClearFocus: () => void;
   onUpdateDoc: (updater: (prev: PostDocument) => PostDocument) => void;
   onSetCoverUrl: (url: string, notifyMsg?: string) => void;
   onUploadCoverFile: (file: File) => void;
@@ -206,7 +207,7 @@ interface BlockCardProps {
   isFocused: boolean;
   isDragging: boolean;
   dropPosition: 'above' | 'below' | null;
-  onFocusHandled: () => void;
+  onSelectBlock: () => void;
   onAddBlockAfter: () => void;
   onUpdateBlock: (updater: (b: EditorBlock) => EditorBlock) => void;
   onMoveBlock: (dir: -1 | 1) => void;
@@ -232,7 +233,7 @@ function EditorBlockCard({
   isFocused,
   isDragging,
   dropPosition,
-  onFocusHandled,
+  onSelectBlock,
   onAddBlockAfter,
   onUpdateBlock,
   onMoveBlock,
@@ -260,16 +261,20 @@ function EditorBlockCard({
 
   useEffect(() => {
     if (isFocused && cardRef.current) {
-      cardRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cardRef.current.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+        inline: 'nearest',
+      });
       const firstInput = cardRef.current.querySelector<HTMLElement>('textarea, input');
       firstInput?.focus();
-      onFocusHandled();
     }
-  }, [isFocused, onFocusHandled]);
+  }, [isFocused]);
 
   const cardClasses = [
     'block-card',
     isDragging ? 'dragging' : '',
+    isFocused ? 'is-focused' : '',
     dropPosition === 'above' ? 'drop-above' : '',
     dropPosition === 'below' ? 'drop-below' : '',
   ]
@@ -282,6 +287,8 @@ function EditorBlockCard({
       className={cardClasses}
       data-block-id={block.id}
       draggable={draggableEnabled}
+      onClick={onSelectBlock}
+      onFocusCapture={onSelectBlock}
       onDragStart={onDragStart}
       onDragEnd={() => {
         setDraggableEnabled(false);
@@ -415,7 +422,7 @@ function EditorBlockCard({
             }}
           />
           <div className="code-caption-bar">
-            <span style={{ fontSize: '11px', color: '#64748b' }}>Pie:</span>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Pie:</span>
             <input
               type="text"
               placeholder="Descripción breve del fragmento de código..."
@@ -733,7 +740,8 @@ export function EditorPane({
   focusedBlockId,
   draggedBlockId,
   dropHint,
-  onFocusHandled,
+  onSelectBlock,
+  onClearFocus,
   onUpdateDoc,
   onSetCoverUrl,
   onUploadCoverFile,
@@ -773,6 +781,16 @@ export function EditorPane({
             Vista de Diseño / Edición
           </span>
           <span className="pane-subhint">Arrastra el tirador para reordenar secciones</span>
+          {focusedBlockId && (
+            <button
+              type="button"
+              className="btn btn-sm"
+              data-tooltip="Desactiva el modo foco y vuelve a mostrar todos los bloques con normalidad"
+              onClick={onClearFocus}
+            >
+              Salir de modo foco
+            </button>
+          )}
         </div>
         {!doc.coverEnabled && (
           <button
@@ -995,7 +1013,7 @@ export function EditorPane({
             </div>
           </div>
 
-          <div className="blocks-list">
+          <div className={`blocks-list ${focusedBlockId ? 'focus-mode' : ''}`}>
             {doc.blocks.map((block, index) => (
               <EditorBlockCard
                 key={block.id}
@@ -1004,7 +1022,7 @@ export function EditorPane({
                 isFocused={focusedBlockId === block.id}
                 isDragging={draggedBlockId === block.id}
                 dropPosition={dropHint?.blockId === block.id ? dropHint.position : null}
-                onFocusHandled={onFocusHandled}
+                onSelectBlock={() => onSelectBlock(block.id)}
                 onAddBlockAfter={() => onAddBlock('paragraph', index + 1)}
                 onUpdateBlock={(updater) => onUpdateBlock(block.id, updater)}
                 onMoveBlock={(dir) => onMoveBlock(index, dir)}

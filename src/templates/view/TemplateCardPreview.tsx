@@ -7,10 +7,10 @@ interface TemplateCardPreviewProps {
 }
 
 const MINI_CODE_THEMES = {
-  'dark-slate': { bg: '#0f172a', bar: '#1e293b', text: '#cbd5e1', border: '#334155' },
-  midnight: { bg: '#09090b', bar: '#18181b', text: '#e4e4e7', border: '#27272a' },
-  'emerald-cli': { bg: '#042f2e', bar: '#115e59', text: '#99f6e4', border: '#0f766e' },
-  'light-paper': { bg: '#f8fafc', bar: '#e2e8f0', text: '#1e293b', border: '#cbd5e1' },
+  'dark-slate': { bg: '#11212D', bar: '#253745', text: '#CCD0CE', border: '#253745' },
+  midnight: { bg: '#06141B', bar: '#11212D', text: '#CCD0CE', border: '#253745' },
+  'emerald-cli': { bg: '#253745', bar: '#4A5C6A', text: '#CCD0CE', border: '#4A5C6A' },
+  'light-paper': { bg: '#F2F4F3', bar: '#CCD0CE', text: '#06141B', border: '#CCD0CE' },
 };
 
 export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
@@ -25,7 +25,7 @@ export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
   const codeBlk = templatesService.resolveBlockAesthetic(template, articleType, 'code');
 
   const codePalette = MINI_CODE_THEMES[codeBlk.codeTheme];
-  const radius = Math.min(12, Math.max(3, Math.round(article.borderRadius.value * 0.6)));
+  const radius = Math.min(8, Math.max(6, Math.round(article.borderRadius.value * 0.6)));
   const accent = article.accentColor.value;
 
   const headerStyle = article.headerStyle.value;
@@ -55,7 +55,7 @@ export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
           borderColor: article.borderColor.value,
           borderRadius:
             headerStyle === 'banner' || headerStyle === 'split-cover'
-              ? `${Math.max(3, radius - 2)}px`
+              ? `${Math.max(6, radius - 2)}px`
               : 0,
         }}
       >
@@ -128,7 +128,7 @@ export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
                 ? `${calloutBlk.accentColor.value}18`
                 : calloutBlk.backgroundColor.value,
             borderColor: calloutBlk.accentColor.value,
-            borderRadius: `${Math.min(8, Math.max(2, Math.round(calloutBlk.borderRadius.value * 0.5)))}px`,
+            borderRadius: `${Math.min(8, Math.max(6, Math.round(calloutBlk.borderRadius.value * 0.5)))}px`,
           }}
         >
           {calloutBlk.showCalloutIcon && (
@@ -144,8 +144,9 @@ export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
           className="tpl-mini-code"
           style={{
             background: codePalette.bg,
+            color: codePalette.text,
             borderColor: codePalette.border,
-            borderRadius: `${Math.min(8, Math.max(2, Math.round(codeBlk.borderRadius.value * 0.5)))}px`,
+            borderRadius: `${Math.min(8, Math.max(6, Math.round(codeBlk.borderRadius.value * 0.5)))}px`,
             fontFamily: codeBlk.fontFamily.value,
           }}
         >
@@ -156,9 +157,9 @@ export function TemplateCardPreview({ template }: TemplateCardPreviewProps) {
             >
               {codeBlk.codeChrome === 'macos-dots' ? (
                 <div className="tpl-mini-dots">
-                  <span style={{ background: '#ef4444' }} />
-                  <span style={{ background: '#f59e0b' }} />
-                  <span style={{ background: '#10b981' }} />
+                  <span style={{ background: '#4A5C6A' }} />
+                  <span style={{ background: '#9BA8AB' }} />
+                  <span style={{ background: '#CCD0CE' }} />
                 </div>
               ) : (
                 <span className="tpl-mini-code-file" style={{ background: codePalette.text }} />

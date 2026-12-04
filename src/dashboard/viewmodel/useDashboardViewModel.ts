@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type {
   AddSiteFormInput,
   HistogramMode,
@@ -12,9 +12,15 @@ import {
   dashboardDataService,
 } from '@dashboard/service/dashboard-data.service';
 import { sharedUtilsService } from '@shared/service/shared-utils.service';
+import { mensajeApi } from '@shared/service/api-client';
+import type { ApiDashboardResumen } from '@shared/model/api.model';
 
 export function useDashboardViewModel(onNotify: (text: string) => void) {
   const [sites, setSites] = useState<ManagedSite[]>(INITIAL_MANAGED_SITES);
+  const [dataSource, setDataSource] = useState<'api' | 'demo'>('demo');
+  const [metricsError, setMetricsError] = useState<string | null>(null);
+  const [isLoadingMetrics, setIsLoadingMetrics] = useState<boolean>(true);
+  const [apiResumen, setApiResumen] = useState<ApiDashboardResumen | null>(null);
   const [selectedSiteId, setSelectedSiteId] = useState<string>('all');
   const [selectedPeriod, setSelectedPeriod] = useState<PeriodKey>('1w');
   const [histMode, setHistMode] = useState<HistogramMode>('blogs');
@@ -22,6 +28,29 @@ export function useDashboardViewModel(onNotify: (text: string) => void) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [rankingLimit, setRankingLimit] = useState<number>(10);
   const [isAddSiteOpen, setIsAddSiteOpen] = useState<boolean>(false);
+
+  const loadMetrics = useCallback(async () => {
+    setIsLoadingMetrics(true);
+    try {
+      const { sites: realSites, resumen } = await dashboardDataService.fetchDashboardData();
+      setSites(realSites);
+      setApiResumen(resumen);
+      setDataSource('api');
+      setMetricsError(null);
+      setSelectedSiteId('all');
+    } catch (error) {
+      setSites(INITIAL_MANAGED_SITES);
+      setApiResumen(null);
+      setDataSource('demo');
+      setMetricsError(mensajeApi(error));
+    } finally {
+      setIsLoadingMetrics(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadMetrics();
+  }, [loadMetrics]);
 
   const periodInfo = DASHBOARD_PERIODS[selectedPeriod];
 
@@ -31,8 +60,8 @@ export function useDashboardViewModel(onNotify: (text: string) => void) {
   );
 
   const globalSummary = useMemo(
-    () => dashboardDataService.computeGlobalSummary(allSiteStats),
-    [allSiteStats],
+    () => dashboardDataService.computeGlobalSummary(allSiteStats, selectedPeriod, apiResumen ?? undefined),
+    [allSiteStats, selectedPeriod, apiResumen],
   );
 
   const activeSites = useMemo(
@@ -118,6 +147,10 @@ export function useDashboardViewModel(onNotify: (text: string) => void) {
 
   return {
     sites,
+    dataSource,
+    metricsError,
+    isLoadingMetrics,
+    reloadMetrics: loadMetrics,
     selectedSiteId,
     setSelectedSiteId,
     togglePickSite,

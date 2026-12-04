@@ -29,6 +29,8 @@ export interface ManagedSite {
   domain: string;
   color: string;
   weeklyVisits: number;
+  /** Visitantes únicos reales del periodo base; si falta se estima desde las visitas. */
+  weeklyUnique?: number;
   delta: string;
   retentionMin: number;
   retentionDelta: string;

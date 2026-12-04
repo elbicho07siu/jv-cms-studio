@@ -97,10 +97,10 @@ export function SummaryQuadrantsTable({
                       <IconClock size={15} />
                     </div>
                     <div className="quadrant-value">
-                      {globalSummary.weightedRetention.toFixed(1)} min
+                      {globalSummary.weightedRetention.toFixed(1)}%
                     </div>
                     <div className="quadrant-footer">
-                      <span className="trend-badge up">+0.7 min</span>
+                      <span className="trend-badge up">—</span>
                       <span>ponderada / usuario</span>
                     </div>
                   </div>
@@ -127,7 +127,7 @@ export function SummaryQuadrantsTable({
                     <h2 className="summary-block-title">
                       <span
                         className="color-dot"
-                        style={{ background: focusSite?.color || '#2563eb' }}
+                        style={{ background: focusSite?.color || 'var(--chart-1)' }}
                       />
                       <span>
                         {focusSite
@@ -207,11 +207,11 @@ export function SummaryQuadrantsTable({
                       <IconClock size={15} />
                     </div>
                     <div className="quadrant-value">
-                      {focusSite ? `${focusSite.retention.toFixed(1)} min` : '0 min'}
+                      {focusSite ? `${focusSite.retention.toFixed(1)}%` : '0%'}
                     </div>
                     <div className="quadrant-footer">
                       <span className="trend-badge up">
-                        {focusSite?.retentionDelta || '+0 min'}
+                        {focusSite?.retentionDelta || '—'}
                       </span>
                       <span>por usuario</span>
                     </div>

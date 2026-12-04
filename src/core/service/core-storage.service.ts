@@ -1,6 +1,6 @@
 import type { AppModuleId, ThemeMode } from '@core/model/app.model';
 
-const THEME_STORAGE_KEY = 'inkstack_theme_mode_v1';
+const THEME_STORAGE_KEY = 'jv_cms_studio_theme_mode_v1';
 
 export const coreStorageService = {
   getItem<T>(key: string): T | null {

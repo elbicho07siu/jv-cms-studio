@@ -1,5 +1,6 @@
 import type {
   BlockType,
+  CalloutVariant,
   DocumentStats,
   EditorBlock,
   FontOption,
@@ -9,8 +10,22 @@ import type {
 } from '@editor/model/editor.model';
 import { coreStorageService } from '@core/service/core-storage.service';
 import { sharedUtilsService } from '@shared/service/shared-utils.service';
+import { apiClient } from '@shared/service/api-client';
+import type {
+  ApiBloque,
+  ApiEstadoPublicacion,
+  ApiPost,
+  ApiPostPayload,
+} from '@shared/model/api.model';
 
-export const EDITOR_STORAGE_KEY = 'inkstack_cms_mvp_v2';
+/** Categorías editoriales exactas que acepta el Blog Dev. */
+export const BLOG_CATEGORIES = [
+  'Bitácora UPChiapas',
+  'Dev & Proyectos',
+  'Código & Gym',
+] as const;
+
+export const EDITOR_STORAGE_KEY = 'jv_cms_studio_editor_document_v1';
 
 export const BUILTIN_PROSE_FONTS: FontOption[] = [
   { label: 'Inter (Moderna)', value: "'Inter', sans-serif" },
@@ -64,9 +79,9 @@ export function createSamplePost(): PostDocument {
     coverImage: '',
     status: 'draft',
     slug: 'caching-http-apis-etag-cache-control',
-    category: 'Backend & APIs',
+    category: 'Dev & Proyectos',
     tags: ['http', 'typescript', 'performance', 'nodejs'],
-    author: 'Rodrigo Mijangos',
+    author: 'Jahaziel Valencia Díaz',
     date: new Date().toISOString().slice(0, 10),
     seoTitle: 'Guía de Caching HTTP con ETag y Cache-Control en TypeScript',
     seoDesc:
@@ -183,6 +198,141 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function apiCalloutVariant(tono?: string | null): CalloutVariant {
+  if (tono === 'tip') return 'tip';
+  if (tono === 'warning' || tono === 'danger') return 'warning';
+  return 'info';
+}
+
+function editorCalloutTono(variant?: CalloutVariant): 'info' | 'tip' | 'warning' {
+  if (variant === 'tip') return 'tip';
+  if (variant === 'warning' || variant === 'danger') return 'warning';
+  return 'info';
+}
+
+/** Un bloque de la API se convierte al modelo enriquecido del editor. */
+function apiBlockToEditorBlock(block: ApiBloque, index: number): EditorBlock {
+  const id = `api_b${index}`;
+  switch (block.type) {
+    case 'code':
+      return {
+        id,
+        type: 'code',
+        language: block.lenguaje || 'typescript',
+        code: block.codigo || '',
+        title: block.titulo || '',
+        caption: block.titulo || '',
+        filename: block.titulo || '',
+      };
+    case 'callout':
+      return {
+        id,
+        type: 'callout',
+        variant: apiCalloutVariant(block.tono),
+        title: block.titulo || '',
+        text: block.texto || '',
+      };
+    case 'image':
+      return {
+        id,
+        type: 'image',
+        images: [
+          {
+            id: sharedUtilsService.uid('img'),
+            url: block.src || '',
+            alt: block.alt || '',
+            caption: block.pie || '',
+            width: 70,
+            anchor: 'center',
+          },
+        ],
+      };
+    case 'paragraph':
+    case 'h2':
+    case 'h3':
+    case 'list':
+    case 'quote':
+    case 'divider':
+      return { id, type: 'paragraph', text: block.texto || '' };
+    default:
+      return { id, type: 'paragraph', text: block.texto || '' };
+  }
+}
+
+/**
+ * El Blog Dev solo entiende paragraph, code, callout e image.
+ * El resto de bloques del editor se degrada a esos tipos sin perder el texto.
+ */
+function editorBlocksToApiBlocks(blocks: EditorBlock[]): ApiBloque[] {
+  return blocks.flatMap((block): ApiBloque[] => {
+    switch (block.type) {
+      case 'paragraph':
+      case 'h2':
+      case 'h3': {
+        const texto = (block.text || '').trim();
+        return texto ? [{ type: 'paragraph', texto }] : [];
+      }
+      case 'code': {
+        const codigo = (block.code || '').trim();
+        return codigo
+          ? [
+              {
+                type: 'code',
+                lenguaje: block.language || 'typescript',
+                codigo,
+                titulo: block.filename || block.title || '',
+              },
+            ]
+          : [];
+      }
+      case 'callout': {
+        const texto = (block.text || '').trim();
+        if (!texto && !(block.title || '').trim()) return [];
+        return [
+          {
+            type: 'callout',
+            tono: editorCalloutTono(block.variant),
+            titulo: (block.title || '').trim() || undefined,
+            texto: texto || (block.title || '').trim(),
+          },
+        ];
+      }
+      case 'list':
+        return (block.text || '')
+          .split('\n')
+          .map((line) => line.replace(/^\s*[-*]\s+/, '').trim())
+          .filter(Boolean)
+          .map((texto) => ({ type: 'paragraph', texto }));
+      case 'quote': {
+        const texto = (block.text || '').trim();
+        return texto
+          ? [
+              {
+                type: 'callout',
+                tono: 'tip',
+                titulo: (block.cite || '').trim() || 'Cita',
+                texto,
+              },
+            ]
+          : [];
+      }
+      case 'image':
+        return (block.images || [])
+          .filter((image) => image.url.trim())
+          .map((image) => ({
+            type: 'image',
+            src: image.url,
+            alt: image.alt || '',
+            pie: image.caption || undefined,
+          }));
+      case 'divider':
+        return [];
+      default:
+        return [];
+    }
+  });
+}
+
 export const editorDocumentService = {
   createImageSlot(): ImageSlot {
     return {
@@ -257,6 +407,60 @@ export const editorDocumentService = {
 
   saveDocument(doc: PostDocument): boolean {
     return coreStorageService.setItem(EDITOR_STORAGE_KEY, doc);
+  },
+
+  /** Artículo real de la API -> documento editable del CMS. */
+  fromApiPost(post: ApiPost, typography?: TypographySettings): PostDocument {
+    const categoriaValida = BLOG_CATEGORIES.includes(
+      post.categoria as (typeof BLOG_CATEGORIES)[number],
+    );
+    const base = createSamplePost();
+    return {
+      title: post.titulo,
+      excerpt: post.resumen,
+      coverEnabled: true,
+      coverImage: '',
+      status: post.estado === 'PUBLICADO' ? 'published' : 'draft',
+      slug: post.slug,
+      category: categoriaValida ? post.categoria : BLOG_CATEGORIES[0],
+      tags: Array.isArray(post.tags) ? [...post.tags] : [],
+      author: 'Jahaziel Valencia Díaz',
+      date: post.fecha,
+      seoTitle: post.titulo,
+      seoDesc: post.resumen,
+      showToc: true,
+      typography: typography ? sharedUtilsService.clone(typography) : base.typography,
+      blocks: post.bloques?.length
+        ? post.bloques.map(apiBlockToEditorBlock)
+        : [this.createBlock('paragraph')],
+    };
+  },
+
+  toApiPayload(doc: PostDocument, estado: ApiEstadoPublicacion): ApiPostPayload {
+    return {
+      titulo: doc.title.trim(),
+      slug: doc.slug.trim() || sharedUtilsService.slugify(doc.title),
+      categoria: doc.category,
+      resumen: doc.excerpt.trim() || doc.seoDesc.trim(),
+      lectura_minutos: this.computeStats(doc).readTime,
+      estado,
+      bloques: editorBlocksToApiBlocks(doc.blocks),
+      fecha: doc.date || undefined,
+      tags: (doc.tags || []).filter(Boolean),
+    };
+  },
+
+  async savePost(
+    doc: PostDocument,
+    estado: ApiEstadoPublicacion,
+    slugActual?: string | null,
+  ): Promise<ApiPost> {
+    const payload = this.toApiPayload(doc, estado);
+    return slugActual ? apiClient.updatePost(slugActual, payload) : apiClient.createPost(payload);
+  },
+
+  deletePost(slug: string): Promise<unknown> {
+    return apiClient.deletePost(slug);
   },
 
   computeStats(doc: PostDocument): DocumentStats {

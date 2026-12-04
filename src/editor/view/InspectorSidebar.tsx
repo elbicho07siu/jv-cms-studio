@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import type {
+  CalloutVariant,
   DocumentStats,
   EditorBlock,
   FontOption,
   FontTarget,
+  ImageAnchor,
   PostDocument,
   PostStatus,
   SidebarTab,
   TypographySettings,
 } from '@editor/model/editor.model';
 import { sharedUtilsService } from '@shared/service/shared-utils.service';
+import {
+  BLOCK_LABELS,
+  BLOG_CATEGORIES,
+  CODE_LANGUAGES,
+} from '@editor/service/editor-document.service';
 import { IconClose } from '@shared/view/SvgIcons';
 
 interface InspectorSidebarProps {
@@ -17,11 +24,13 @@ interface InspectorSidebarProps {
   stats: DocumentStats;
   headings: EditorBlock[];
   sidebarTab: SidebarTab;
+  focusedBlockId: string | null;
   allProseFonts: FontOption[];
   allCodeFonts: FontOption[];
   onTabChange: (tab: SidebarTab) => void;
   onCloseSidebar: () => void;
   onUpdateDoc: (updater: (prev: PostDocument) => PostDocument) => void;
+  onUpdateBlock: (blockId: string, updater: (block: EditorBlock) => EditorBlock) => void;
   onAddTag: (raw: string) => void;
   onRemoveTag: (idx: number) => void;
   onNewBlankPost: () => void;
@@ -38,11 +47,13 @@ export function InspectorSidebar({
   stats,
   headings,
   sidebarTab,
+  focusedBlockId,
   allProseFonts,
   allCodeFonts,
   onTabChange,
   onCloseSidebar,
   onUpdateDoc,
+  onUpdateBlock,
   onAddTag,
   onRemoveTag,
   onNewBlankPost,
@@ -60,6 +71,7 @@ export function InspectorSidebar({
   const [localFontTarget, setLocalFontTarget] = useState<FontTarget>('prose');
 
   const currentSlug = doc.slug || sharedUtilsService.slugify(doc.title);
+  const focusedBlock = doc.blocks.find((block) => block.id === focusedBlockId) ?? null;
 
   return (
     <aside className="sidebar">
@@ -107,6 +119,14 @@ export function InspectorSidebar({
           onClick={() => onTabChange('toc')}
         >
           Índice
+        </button>
+        <button
+          type="button"
+          className={`sidebar-tab ${sidebarTab === 'block' ? 'active' : ''}`}
+          data-tooltip="Ajusta el estilo del bloque seleccionado en el lienzo"
+          onClick={() => onTabChange('block')}
+        >
+          Bloque
         </button>
       </div>
 
@@ -158,7 +178,7 @@ export function InspectorSidebar({
                 value={doc.slug}
                 onChange={(e) => onUpdateDoc((prev) => ({ ...prev, slug: e.target.value }))}
               />
-              <div className="slug-preview">https://blog.dev/posts/{currentSlug}</div>
+              <div className="slug-preview">http://127.0.0.1:5173/posts/{currentSlug}</div>
             </div>
 
             <div className="form-group">
@@ -168,12 +188,11 @@ export function InspectorSidebar({
                 value={doc.category}
                 onChange={(e) => onUpdateDoc((prev) => ({ ...prev, category: e.target.value }))}
               >
-                <option>Backend &amp; APIs</option>
-                <option>Frontend &amp; UI</option>
-                <option>Arquitectura</option>
-                <option>DevOps &amp; Cloud</option>
-                <option>Bases de Datos</option>
-                <option>Guías Prácticas</option>
+                {BLOG_CATEGORIES.map((categoria) => (
+                  <option key={categoria} value={categoria}>
+                    {categoria}
+                  </option>
+                ))}
               </select>
             </div>
 
@@ -471,7 +490,7 @@ export function InspectorSidebar({
 
             <div className="seo-card">
               <div className="seo-card-label">Vista previa en Google</div>
-              <div className="google-url">blog.dev › posts › {currentSlug}</div>
+              <div className="google-url">127.0.0.1:5173 › posts › {currentSlug}</div>
               <div className="google-title">
                 {doc.seoTitle || doc.title || 'Título del artículo'}
               </div>
@@ -541,6 +560,191 @@ export function InspectorSidebar({
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {sidebarTab === 'block' && (
+          <div className="sidebar-panel">
+            {focusedBlock ? (
+              <>
+                <div className="block-style-card">
+                  <span className="block-style-badge">
+                    {BLOCK_LABELS[focusedBlock.type]}
+                  </span>
+                  <span className="block-style-id">{focusedBlock.id}</span>
+                </div>
+
+                <div className="form-group">
+                  <label className="form-label">
+                    {focusedBlock.type === 'code' ? 'Código' : 'Contenido'}
+                  </label>
+                  <textarea
+                    className="control"
+                    rows={4}
+                    value={
+                      focusedBlock.type === 'code'
+                        ? (focusedBlock.code ?? '')
+                        : (focusedBlock.text ?? '')
+                    }
+                    onChange={(e) =>
+                      onUpdateBlock(focusedBlock.id, (block) =>
+                        focusedBlock.type === 'code'
+                          ? { ...block, code: e.target.value }
+                          : { ...block, text: e.target.value },
+                      )
+                    }
+                  />
+                </div>
+
+                {focusedBlock.type === 'callout' && (
+                  <div className="form-group">
+                    <label className="form-label">Tono del aviso</label>
+                    <select
+                      className="control"
+                      value={focusedBlock.variant ?? 'info'}
+                      onChange={(e) =>
+                        onUpdateBlock(focusedBlock.id, (block) => ({
+                          ...block,
+                          variant: e.target.value as CalloutVariant,
+                        }))
+                      }
+                    >
+                      <option value="info">Info</option>
+                      <option value="tip">Tip</option>
+                      <option value="warning">Warning</option>
+                    </select>
+                  </div>
+                )}
+
+                {focusedBlock.type === 'code' && (
+                  <>
+                    <div className="form-group">
+                      <label className="form-label">Lenguaje</label>
+                      <select
+                        className="control"
+                        value={focusedBlock.language || 'typescript'}
+                        onChange={(e) =>
+                          onUpdateBlock(focusedBlock.id, (block) => ({
+                            ...block,
+                            language: e.target.value,
+                          }))
+                        }
+                      >
+                        {CODE_LANGUAGES.map((language) => (
+                          <option key={language} value={language}>
+                            {language}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Archivo / etiqueta</label>
+                      <input
+                        type="text"
+                        className="control"
+                        placeholder="ej. server.ts"
+                        value={focusedBlock.filename ?? ''}
+                        onChange={(e) =>
+                          onUpdateBlock(focusedBlock.id, (block) => ({
+                            ...block,
+                            filename: e.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label
+                        className="form-label"
+                        style={{ justifyContent: 'flex-start', gap: '8px', cursor: 'pointer' }}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={focusedBlock.showLineNumbers !== false}
+                          onChange={(e) =>
+                            onUpdateBlock(focusedBlock.id, (block) => ({
+                              ...block,
+                              showLineNumbers: e.target.checked,
+                            }))
+                          }
+                        />
+                        <span>Mostrar números de línea</span>
+                      </label>
+                    </div>
+                  </>
+                )}
+
+                {focusedBlock.type === 'list' && (
+                  <div className="form-group">
+                    <label
+                      className="form-label"
+                      style={{ justifyContent: 'flex-start', gap: '8px', cursor: 'pointer' }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={Boolean(focusedBlock.ordered)}
+                        onChange={(e) =>
+                          onUpdateBlock(focusedBlock.id, (block) => ({
+                            ...block,
+                            ordered: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>Lista numerada</span>
+                    </label>
+                  </div>
+                )}
+
+                {focusedBlock.type === 'image' && focusedBlock.images?.[0] && (
+                  <>
+                    <div className="form-group">
+                      <label className="form-label">Anclaje de imagen</label>
+                      <select
+                        className="control"
+                        value={focusedBlock.images[0].anchor}
+                        onChange={(e) =>
+                          onUpdateBlock(focusedBlock.id, (block) => ({
+                            ...block,
+                            images: block.images?.map((image, index) =>
+                              index === 0
+                                ? { ...image, anchor: e.target.value as ImageAnchor }
+                                : image,
+                            ),
+                          }))
+                        }
+                      >
+                        <option value="center">Centrada</option>
+                        <option value="inline-left">Alineada a la izquierda</option>
+                        <option value="inline-right">Alineada a la derecha</option>
+                        <option value="float-left">Flotante izquierda</option>
+                        <option value="float-right">Flotante derecha</option>
+                        <option value="full">Ancho completo</option>
+                      </select>
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">Pie de foto</label>
+                      <input
+                        type="text"
+                        className="control"
+                        value={focusedBlock.images[0].caption}
+                        onChange={(e) =>
+                          onUpdateBlock(focusedBlock.id, (block) => ({
+                            ...block,
+                            images: block.images?.map((image, index) =>
+                              index === 0 ? { ...image, caption: e.target.value } : image,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                  </>
+                )}
+              </>
+            ) : (
+              <p className="block-style-empty">
+                Selecciona un bloque en el lienzo para editar sus estilos. El bloque activo
+                permanecerá resaltado mientras trabajas.
+              </p>
+            )}
           </div>
         )}
       </div>

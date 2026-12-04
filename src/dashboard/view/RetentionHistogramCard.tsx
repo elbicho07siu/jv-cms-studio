@@ -34,11 +34,11 @@ export function RetentionHistogramCard({
     <div className="card">
       <div className="card-header">
         <div>
-          <h2 className="card-title">Histograma de retención (minutos por usuario)</h2>
+          <h2 className="card-title">Histograma de retención (% por usuario)</h2>
           <p className="card-subtitle">
             {mode === 'blogs'
-              ? 'Tiempo promedio en minutos por usuario que logra retener cada blog'
-              : 'Minutos de retención promedio por artículo dentro del filtro actual'}
+              ? 'Porcentaje promedio de retención de cada blog'
+              : 'Porcentaje de retención promedio por artículo dentro del filtro actual'}
           </p>
         </div>
         <div className="segmented-sm">
@@ -84,7 +84,7 @@ export function RetentionHistogramCard({
                   fill="var(--text-muted)"
                   fontFamily="var(--font-mono)"
                 >
-                  {val.toFixed(0)}m
+                  {val.toFixed(0)}%
                 </text>
               </g>
             );
@@ -95,7 +95,7 @@ export function RetentionHistogramCard({
             const x = cx - barW / 2;
             const barH = Math.max(4, (item.value / maxVal) * plotH);
             const y = padT + plotH - barH;
-            const tip = `${item.fullTitle || item.label} (${item.sub}) — Retención promedio: ${item.value} min por usuario`;
+            const tip = `${item.fullTitle || item.label} (${item.sub}) — Retención promedio: ${item.value}%`;
 
             return (
               <g
@@ -105,7 +105,7 @@ export function RetentionHistogramCard({
                 style={{ opacity: item.dimmed ? 0.32 : 1 }}
                 onClick={() => item.pickSiteId && onPickSite(item.pickSiteId)}
               >
-                <rect x={x} y={y} width={barW} height={barH} rx={6} fill={item.color} />
+                <rect x={x} y={y} width={barW} height={barH} rx={6} style={{ fill: item.color }} />
                 <text
                   x={cx}
                   y={y - 7}
@@ -115,7 +115,7 @@ export function RetentionHistogramCard({
                   fill="var(--text-primary)"
                   fontFamily="var(--font-mono)"
                 >
-                  {item.value}m
+                  {item.value}%
                 </text>
                 <text
                   x={cx}
@@ -165,7 +165,7 @@ export function RetentionHistogramCard({
             fontWeight="700"
             fill="var(--warning)"
           >
-            Promedio: {avgVal.toFixed(1)} min
+            Promedio: {avgVal.toFixed(1)}%
           </text>
         </svg>
       </div>

@@ -44,7 +44,6 @@ interface HierarchyLayerEditorProps {
   selectedBlockType: CanvasBlockType;
   resolvedArticle: ResolvedArticleAesthetic;
   resolvedBlock: ResolvedBlockAesthetic;
-  styleSidebarCollapsed: boolean;
   onToggleStyleSidebar: () => void;
   onSelectArticleType: (type: ArticleTypeKey) => void;
   onSelectBlockType: (type: CanvasBlockType) => void;
@@ -104,7 +103,6 @@ export function HierarchyLayerEditor({
   selectedBlockType,
   resolvedArticle,
   resolvedBlock,
-  styleSidebarCollapsed,
   onToggleStyleSidebar,
   onSelectArticleType,
   onSelectBlockType,
@@ -134,17 +132,15 @@ export function HierarchyLayerEditor({
       {/* Barra contextual del nivel activo */}
       <div className="tpl-editor-context-bar">
         <div className="tpl-editor-context-left">
-          {styleSidebarCollapsed && (
-            <button
-              type="button"
-              className="btn btn-sm"
-              data-tooltip="Mostrar selector de niveles de estilo"
-              onClick={onToggleStyleSidebar}
-            >
-              <IconSidebarPanel size={14} />
-              <span>Niveles</span>
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn-sm"
+            data-tooltip="Contraer el panel de configuración de estilos"
+            onClick={onToggleStyleSidebar}
+          >
+            <IconSidebarPanel size={14} />
+            <span>Ocultar estilos</span>
+          </button>
 
           <span
             className={`tpl-layer-tag ${
@@ -455,8 +451,8 @@ export function HierarchyLayerEditor({
                   Radio de bordes ({blog.borderRadius}px)
                   <input
                     type="range"
-                    min={0}
-                    max={20}
+                    min={6}
+                    max={8}
                     step={2}
                     value={blog.borderRadius}
                     onChange={(e) => onUpdateBlogLayer({ borderRadius: Number(e.target.value) })}
@@ -1192,8 +1188,8 @@ export function HierarchyLayerEditor({
                   </div>
                   <input
                     type="range"
-                    min={0}
-                    max={24}
+                    min={6}
+                    max={8}
                     step={2}
                     value={resolvedBlock.borderRadius.value}
                     onChange={(e) =>

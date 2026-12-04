@@ -52,11 +52,10 @@ export function TrafficPieCard({
               <path
                 key={slice.id}
                 d={slice.pathD}
-                fill={slice.color}
                 stroke="var(--bg-surface)"
                 strokeWidth="2"
                 className={`pie-slice ${slice.isSelected ? 'selected' : ''}`}
-                style={{ opacity: slice.dimmed ? 0.42 : 1 }}
+                style={{ fill: slice.color, opacity: slice.dimmed ? 0.42 : 1 }}
                 data-tooltip={slice.tooltip}
                 onClick={() => onPickSite(slice.id)}
               />

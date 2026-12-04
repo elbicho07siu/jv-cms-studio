@@ -89,7 +89,7 @@ export function CreateTemplateModal({
               type="text"
               className="form-input"
               required
-              placeholder="Ej. DevPulse Guía de Migración"
+              placeholder="Ej. Dev & Proyectos: Guía de Migración"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />

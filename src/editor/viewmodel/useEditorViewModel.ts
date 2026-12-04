@@ -13,12 +13,15 @@ import type {
   TypographySettings,
 } from '@editor/model/editor.model';
 import {
+  BLOG_CATEGORIES,
   BUILTIN_CODE_FONTS,
   BUILTIN_PROSE_FONTS,
   createSamplePost,
   editorDocumentService,
 } from '@editor/service/editor-document.service';
 import { sharedUtilsService } from '@shared/service/shared-utils.service';
+import { apiClient, mensajeApi } from '@shared/service/api-client';
+import type { ApiEstadoPublicacion, ApiPost } from '@shared/model/api.model';
 
 export function useEditorViewModel(onNotify: (text: string) => void) {
   const [doc, setDoc] = useState<PostDocument>(() => editorDocumentService.loadDocument());
@@ -26,6 +29,13 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('publish');
   const [saveLabel, setSaveLabel] = useState<string>('● Guardado localmente');
+
+  const [remotePosts, setRemotePosts] = useState<ApiPost[]>([]);
+  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [isLoadingPosts, setIsLoadingPosts] = useState<boolean>(true);
+  const [postsError, setPostsError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState<boolean>(false);
+  const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const [vpPreset, setVpPreset] = useState<string>('760xauto');
   const [vpWidth, setVpWidth] = useState<string>('760px');
@@ -45,6 +55,43 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
 
   const saveTimerRef = useRef<number | null>(null);
   const isFirstMount = useRef<boolean>(true);
+  const activeSlugRef = useRef<string | null>(null);
+
+  const applyApiPost = useCallback((post: ApiPost) => {
+    setDoc((prev) => editorDocumentService.fromApiPost(post, prev.typography));
+    activeSlugRef.current = post.slug;
+    setActiveSlug(post.slug);
+  }, []);
+
+  const loadPosts = useCallback(async () => {
+    setIsLoadingPosts(true);
+    try {
+      const posts = await apiClient.listPosts();
+      setRemotePosts(posts);
+      setPostsError(null);
+      if (!activeSlugRef.current && posts.length) {
+        applyApiPost(posts[0]);
+      }
+    } catch (error) {
+      setPostsError(mensajeApi(error));
+    } finally {
+      setIsLoadingPosts(false);
+    }
+  }, [applyApiPost]);
+
+  useEffect(() => {
+    void loadPosts();
+  }, [loadPosts]);
+
+  const selectPost = useCallback(
+    (slug: string) => {
+      const post = remotePosts.find((item) => item.slug === slug);
+      if (!post) return;
+      applyApiPost(post);
+      onNotify(`Artículo "${post.titulo}" cargado desde la API`);
+    },
+    [remotePosts, applyApiPost, onNotify],
+  );
 
   const persistNow = useCallback((nextDoc: PostDocument) => {
     const ok = editorDocumentService.saveDocument(nextDoc);
@@ -133,16 +180,97 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
     });
   }, []);
 
+  const saveToApi = useCallback(
+    async (estado: ApiEstadoPublicacion) => {
+      if (isSaving || isDeleting) return;
+
+      if (doc.title.trim().length < 3) {
+        onNotify('Escribe un título de al menos 3 caracteres antes de guardar.');
+        return;
+      }
+      if ((doc.excerpt.trim() || doc.seoDesc.trim()).length < 10) {
+        onNotify('El resumen debe tener al menos 10 caracteres.');
+        return;
+      }
+      const payload = editorDocumentService.toApiPayload(doc, estado);
+      if (!payload.bloques.length) {
+        onNotify('El artículo necesita al menos un bloque con contenido.');
+        return;
+      }
+
+      setIsSaving(true);
+      try {
+        const guardado = await editorDocumentService.savePost(
+          doc,
+          estado,
+          activeSlugRef.current,
+        );
+        activeSlugRef.current = guardado.slug;
+        setActiveSlug(guardado.slug);
+        setDoc((prev) => ({
+          ...prev,
+          slug: guardado.slug,
+          status: estado === 'PUBLICADO' ? 'published' : 'draft',
+        }));
+        await loadPosts();
+        onNotify(
+          estado === 'PUBLICADO'
+            ? `Artículo "${guardado.titulo}" publicado en el Blog Dev`
+            : `Borrador "${guardado.titulo}" guardado en la API`,
+        );
+      } catch (error) {
+        onNotify(mensajeApi(error));
+      } finally {
+        setIsSaving(false);
+      }
+    },
+    [doc, isSaving, isDeleting, loadPosts, onNotify],
+  );
+
+  const saveDraft = useCallback(() => {
+    void saveToApi('BORRADOR');
+  }, [saveToApi]);
+
   const publishPost = useCallback(() => {
-    setDoc((prev) => ({
-      ...prev,
-      status: 'published',
-      slug: prev.slug || sharedUtilsService.slugify(prev.title),
-    }));
-    onNotify('Artículo marcado como Publicado');
-  }, [onNotify]);
+    void saveToApi('PUBLICADO');
+  }, [saveToApi]);
+
+  const deleteCurrentPost = useCallback(async () => {
+    const slug = activeSlugRef.current;
+    if (!slug) {
+      onNotify('Selecciona un artículo guardado para eliminarlo.');
+      return;
+    }
+    setIsDeleting(true);
+    try {
+      await editorDocumentService.deletePost(slug);
+      activeSlugRef.current = null;
+      setActiveSlug(null);
+      const posts = await apiClient.listPosts();
+      setRemotePosts(posts);
+      setPostsError(null);
+      if (posts.length) {
+        applyApiPost(posts[0]);
+      } else {
+        setDoc((prev) => ({
+          ...prev,
+          title: '',
+          excerpt: '',
+          slug: '',
+          blocks: [editorDocumentService.createBlock('paragraph')],
+        }));
+      }
+      onNotify('Artículo eliminado de la API');
+    } catch (error) {
+      onNotify(mensajeApi(error));
+    } finally {
+      setIsDeleting(false);
+    }
+  }, [applyApiPost, onNotify]);
 
   const createNewBlankPost = useCallback(() => {
+    activeSlugRef.current = null;
+    setActiveSlug(null);
     setDoc((prev) => ({
       title: '',
       excerpt: '',
@@ -150,7 +278,7 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
       coverImage: '',
       status: 'draft',
       slug: '',
-      category: 'Backend & APIs',
+      category: BLOG_CATEGORIES[0],
       tags: [],
       author: prev.author || 'Editor',
       date: new Date().toISOString().slice(0, 10),
@@ -167,6 +295,8 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
   }, [onNotify]);
 
   const resetSamplePost = useCallback(() => {
+    activeSlugRef.current = null;
+    setActiveSlug(null);
     setDoc(createSamplePost());
     onNotify('Artículo de ejemplo restaurado');
   }, [onNotify]);
@@ -464,6 +594,16 @@ export function useEditorViewModel(onNotify: (text: string) => void) {
 
   return {
     doc,
+    remotePosts,
+    activeSlug,
+    isLoadingPosts,
+    postsError,
+    isSaving,
+    isDeleting,
+    reloadPosts: loadPosts,
+    selectPost,
+    saveDraft,
+    deleteCurrentPost,
     updateDoc,
     viewMode,
     setViewMode,

@@ -55,7 +55,7 @@ export function AddSiteModal({ isOpen, onClose, onSave }: AddSiteModalProps) {
             <input
               type="text"
               className="form-input"
-              placeholder="Ej. rustblog.dev"
+              placeholder="Ej. mi-blog.local"
               value={domain}
               onChange={(e) => setDomain(e.target.value)}
             />
@@ -71,7 +71,7 @@ export function AddSiteModal({ isOpen, onClose, onSave }: AddSiteModalProps) {
             />
           </label>
           <label className="form-field">
-            Retención promedio (min / usuario)
+            Retención promedio (%)
             <input
               type="number"
               className="form-input"

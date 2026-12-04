@@ -63,10 +63,10 @@ export function AppShell({
       <aside className="app-nav-sidebar" aria-label="Navegación de módulos">
         <div className="app-nav-top">
           <div className="app-nav-brand">
-            <div className="brand-icon">&lt;/&gt;</div>
+            <div className="brand-icon">JV</div>
             {!navCollapsed && (
               <div className="app-nav-brand-text">
-                <strong>InkStack</strong>
+                <strong>JV</strong>
                 <span>CMS Studio</span>
               </div>
             )}
@@ -105,13 +105,13 @@ export function AppShell({
           <button
             type="button"
             className="app-nav-item"
-            data-tooltip="Alternar entre tema claro y oscuro"
+            data-tooltip="Alternar entre Editorial Claro y Tinta Profunda"
             onClick={onToggleTheme}
           >
             <IconThemeContrast size={17} />
             {!navCollapsed && (
               <span className="app-nav-item-label">
-                {theme === 'dark' ? 'Tema Oscuro' : 'Tema Claro'}
+                {theme === 'dark' ? 'Tinta Profunda' : 'Editorial Claro'}
               </span>
             )}
           </button>

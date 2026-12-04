@@ -43,7 +43,9 @@ export function useTemplatesViewModel(onNotify: (text: string) => void) {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
     () => templatesService.loadTemplates()[0]?.id || '',
   );
-  const [selectedBlogId, setSelectedBlogId] = useState<string>(BLOG_PROFILES[0]?.id || 'devpulse');
+  const [selectedBlogId, setSelectedBlogId] = useState<string>(
+  BLOG_PROFILES[0]?.id || 'dev-proyectos',
+);
   const [selectedScenarioKey, setSelectedScenarioKey] = useState<ScenarioKey>('technical-tutorial');
   const [activeLayer, setActiveLayer] = useState<HierarchyLayer>('blog');
   const [selectedArticleType, setSelectedArticleType] = useState<ArticleTypeKey>('tutorial');

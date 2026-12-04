@@ -2,7 +2,7 @@ export type PostStatus = 'draft' | 'review' | 'published';
 
 export type EditorViewMode = 'split' | 'preview';
 
-export type SidebarTab = 'publish' | 'typography' | 'seo' | 'toc';
+export type SidebarTab = 'publish' | 'typography' | 'seo' | 'toc' | 'block';
 
 export type ExportMode = 'md' | 'json';
 

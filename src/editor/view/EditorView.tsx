@@ -37,7 +37,7 @@ export function EditorView({
             <div className="brand-icon">
               <IconFileEdit size={15} />
             </div>
-            <span>InkStack CMS</span>
+            <span>JV CMS Studio</span>
           </div>
 
           <button
@@ -52,6 +52,37 @@ export function EditorView({
           </button>
 
           <span className="save-indicator">{vm.saveLabel}</span>
+
+          <div className="site-selector-wrap">
+            <span className="site-selector-label">Artículo:</span>
+            <select
+              className="control-select"
+              value={vm.activeSlug ?? '__new__'}
+              disabled={vm.isLoadingPosts || vm.isSaving || vm.isDeleting}
+              data-tooltip="Selecciona un artículo real de la API para editarlo"
+              onChange={(e) =>
+                e.target.value === '__new__'
+                  ? vm.createNewBlankPost()
+                  : vm.selectPost(e.target.value)
+              }
+            >
+              <option value="__new__">Nuevo (sin guardar)</option>
+              {vm.remotePosts.map((post) => (
+                <option key={post.slug} value={post.slug}>
+                  {post.titulo}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className="btn btn-sm"
+              disabled={vm.isSaving || vm.isDeleting}
+              data-tooltip="Vuelve a cargar la lista de artículos desde la API"
+              onClick={() => void vm.reloadPosts()}
+            >
+              Recargar
+            </button>
+          </div>
         </div>
 
         <div>
@@ -82,7 +113,7 @@ export function EditorView({
           <button
             type="button"
             className="btn btn-icon"
-            data-tooltip="Alterna entre tema claro y tema oscuro"
+            data-tooltip="Alterna entre Editorial Claro y Tinta Profunda"
             onClick={onToggleTheme}
           >
             <IconThemeContrast size={15} />
@@ -105,14 +136,42 @@ export function EditorView({
           </button>
           <button
             type="button"
+            className="btn"
+            disabled={vm.isSaving || vm.isDeleting}
+            data-tooltip="Guarda el artículo como BORRADOR en la API local"
+            onClick={vm.saveDraft}
+          >
+            {vm.isSaving ? 'Guardando…' : 'Guardar borrador'}
+          </button>
+          <button
+            type="button"
+            className="btn btn-danger-ghost"
+            disabled={vm.isDeleting || vm.isSaving || !vm.activeSlug}
+            data-tooltip="Elimina el artículo seleccionado de la API local"
+            onClick={() => void vm.deleteCurrentPost()}
+          >
+            {vm.isDeleting ? 'Eliminando…' : 'Eliminar'}
+          </button>
+          <button
+            type="button"
             className="btn btn-primary"
-            data-tooltip="Marca el artículo como Publicado y genera su slug si falta"
+            disabled={vm.isSaving || vm.isDeleting}
+            data-tooltip="Publica el artículo en el Blog Dev mediante la API local"
             onClick={vm.publishPost}
           >
-            Publicar
+            {vm.isSaving ? 'Publicando…' : 'Publicar'}
           </button>
         </div>
       </header>
+
+      {vm.postsError && (
+        <div className="api-notice" role="status">
+          <span>No se pudo cargar la lista de artículos. {vm.postsError}</span>
+          <button type="button" className="btn btn-sm" onClick={() => void vm.reloadPosts()}>
+            Reintentar
+          </button>
+        </div>
+      )}
 
       <main
         className={`workspace ${vm.sidebarCollapsed ? 'sidebar-collapsed' : ''}`}
@@ -124,7 +183,8 @@ export function EditorView({
             focusedBlockId={vm.focusedBlockId}
             draggedBlockId={vm.draggedBlockId}
             dropHint={vm.dropHint}
-            onFocusHandled={() => vm.setFocusedBlockId(null)}
+            onSelectBlock={vm.setFocusedBlockId}
+            onClearFocus={() => vm.setFocusedBlockId(null)}
             onUpdateDoc={vm.updateDoc}
             onSetCoverUrl={vm.setCoverImageUrl}
             onUploadCoverFile={vm.uploadCoverFile}
@@ -170,11 +230,13 @@ export function EditorView({
           stats={vm.stats}
           headings={vm.headings}
           sidebarTab={vm.sidebarTab}
+          focusedBlockId={vm.focusedBlockId}
           allProseFonts={vm.allProseFonts}
           allCodeFonts={vm.allCodeFonts}
           onTabChange={vm.setSidebarTab}
           onCloseSidebar={() => vm.setSidebarCollapsed(true)}
           onUpdateDoc={vm.updateDoc}
+          onUpdateBlock={vm.updateBlock}
           onAddTag={vm.addTag}
           onRemoveTag={vm.removeTag}
           onNewBlankPost={vm.createNewBlankPost}
@@ -183,7 +245,7 @@ export function EditorView({
           onImportGoogleFont={vm.importGoogleFont}
           onImportLocalFontFile={vm.importLocalFontFile}
           onRemoveCustomFont={vm.removeCustomFont}
-          onJumpToBlock={(blockId) => vm.setFocusedBlockId(blockId)}
+          onJumpToBlock={vm.setFocusedBlockId}
         />
       </main>
 
